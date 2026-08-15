@@ -16,6 +16,8 @@ model User {
   email         String?   @unique
   emailVerified DateTime?
   image         String?
+  // Null para usuarios que solo entran con Google (nunca setearon contraseña propia)
+  password      String?
   
   // Relaciones
   accounts      Account[]
@@ -24,9 +26,6 @@ model User {
   // RBAC: Roles y Permisos directos
   roles         Role[] 
   permissions   Permission[] // Permite sumar/restar permisos específicos al usuario por fuera de su rol base
-  
-  // Módulos
-  goals         Goal[]
 }
 
 // Modelos requeridos por NextAuth para OAuth (Google, GitHub, etc.)
@@ -76,31 +75,4 @@ model Permission {
   
   roles       Role[]
   users       User[]   // Relación directa para permisos personalizados
-}
-
-// ------------------------------------------------------
-// 3. MÓDULO DE RACHAS DE METAS (Streaks)
-// ------------------------------------------------------
-
-model Goal {
-  id          String   @id @default(cuid())
-  userId      String
-  title       String   // ej: "Leer 10 páginas", "Hacer ejercicio"
-  description String?
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  completions GoalCompletion[]
-}
-
-model GoalCompletion {
-  id        String   @id @default(cuid())
-  goalId    String
-  date      DateTime @default(now()) // Cuándo se cumplió la tarea
-  
-  goal      Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
-
-  // Evita que el usuario marque la misma meta dos veces el mismo día
-  @@unique([goalId, date]) 
 }

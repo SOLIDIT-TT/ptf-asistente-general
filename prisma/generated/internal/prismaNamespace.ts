@@ -401,9 +401,7 @@ export const ModelName = {
   Account: 'Account',
   Session: 'Session',
   Role: 'Role',
-  Permission: 'Permission',
-  Goal: 'Goal',
-  GoalCompletion: 'GoalCompletion'
+  Permission: 'Permission'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "role" | "permission" | "goal" | "goalCompletion"
+    modelProps: "user" | "account" | "session" | "role" | "permission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -753,138 +751,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    Goal: {
-      payload: Prisma.$GoalPayload<ExtArgs>
-      fields: Prisma.GoalFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.GoalFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.GoalFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload>
-        }
-        findFirst: {
-          args: Prisma.GoalFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.GoalFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload>
-        }
-        findMany: {
-          args: Prisma.GoalFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload>[]
-        }
-        create: {
-          args: Prisma.GoalCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload>
-        }
-        createMany: {
-          args: Prisma.GoalCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        delete: {
-          args: Prisma.GoalDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload>
-        }
-        update: {
-          args: Prisma.GoalUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload>
-        }
-        deleteMany: {
-          args: Prisma.GoalDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.GoalUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        upsert: {
-          args: Prisma.GoalUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalPayload>
-        }
-        aggregate: {
-          args: Prisma.GoalAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateGoal>
-        }
-        groupBy: {
-          args: Prisma.GoalGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GoalGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.GoalCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GoalCountAggregateOutputType> | number
-        }
-      }
-    }
-    GoalCompletion: {
-      payload: Prisma.$GoalCompletionPayload<ExtArgs>
-      fields: Prisma.GoalCompletionFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.GoalCompletionFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.GoalCompletionFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload>
-        }
-        findFirst: {
-          args: Prisma.GoalCompletionFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.GoalCompletionFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload>
-        }
-        findMany: {
-          args: Prisma.GoalCompletionFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload>[]
-        }
-        create: {
-          args: Prisma.GoalCompletionCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload>
-        }
-        createMany: {
-          args: Prisma.GoalCompletionCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        delete: {
-          args: Prisma.GoalCompletionDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload>
-        }
-        update: {
-          args: Prisma.GoalCompletionUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload>
-        }
-        deleteMany: {
-          args: Prisma.GoalCompletionDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.GoalCompletionUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        upsert: {
-          args: Prisma.GoalCompletionUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$GoalCompletionPayload>
-        }
-        aggregate: {
-          args: Prisma.GoalCompletionAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateGoalCompletion>
-        }
-        groupBy: {
-          args: Prisma.GoalCompletionGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GoalCompletionGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.GoalCompletionCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.GoalCompletionCountAggregateOutputType> | number
-        }
-      }
-    }
   }
 } & {
   other: {
@@ -929,7 +795,8 @@ export const UserScalarFieldEnum = {
   name: 'name',
   email: 'email',
   emailVerified: 'emailVerified',
-  image: 'image'
+  image: 'image',
+  password: 'password'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -981,27 +848,6 @@ export const PermissionScalarFieldEnum = {
 export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
 
 
-export const GoalScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  title: 'title',
-  description: 'description',
-  active: 'active',
-  createdAt: 'createdAt'
-} as const
-
-export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof GoalScalarFieldEnum]
-
-
-export const GoalCompletionScalarFieldEnum = {
-  id: 'id',
-  goalId: 'goalId',
-  date: 'date'
-} as const
-
-export type GoalCompletionScalarFieldEnum = (typeof GoalCompletionScalarFieldEnum)[keyof typeof GoalCompletionScalarFieldEnum]
-
-
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1022,7 +868,8 @@ export const UserOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name',
   email: 'email',
-  image: 'image'
+  image: 'image',
+  password: 'password'
 } as const
 
 export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
@@ -1072,24 +919,6 @@ export const PermissionOrderByRelevanceFieldEnum = {
 export type PermissionOrderByRelevanceFieldEnum = (typeof PermissionOrderByRelevanceFieldEnum)[keyof typeof PermissionOrderByRelevanceFieldEnum]
 
 
-export const GoalOrderByRelevanceFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  title: 'title',
-  description: 'description'
-} as const
-
-export type GoalOrderByRelevanceFieldEnum = (typeof GoalOrderByRelevanceFieldEnum)[keyof typeof GoalOrderByRelevanceFieldEnum]
-
-
-export const GoalCompletionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  goalId: 'goalId'
-} as const
-
-export type GoalCompletionOrderByRelevanceFieldEnum = (typeof GoalCompletionOrderByRelevanceFieldEnum)[keyof typeof GoalCompletionOrderByRelevanceFieldEnum]
-
-
 
 /**
  * Field references
@@ -1114,13 +943,6 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'Int'
  */
 export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -1286,8 +1108,6 @@ export type GlobalOmitConfig = {
   session?: Prisma.SessionOmit
   role?: Prisma.RoleOmit
   permission?: Prisma.PermissionOmit
-  goal?: Prisma.GoalOmit
-  goalCompletion?: Prisma.GoalCompletionOmit
 }
 
 /* Types for Logging */

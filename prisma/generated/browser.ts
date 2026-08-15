@@ -42,13 +42,3 @@ export type Role = Prisma.RoleModel
  * 
  */
 export type Permission = Prisma.PermissionModel
-/**
- * Model Goal
- * 
- */
-export type Goal = Prisma.GoalModel
-/**
- * Model GoalCompletion
- * 
- */
-export type GoalCompletion = Prisma.GoalCompletionModel

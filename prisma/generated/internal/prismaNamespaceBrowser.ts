@@ -55,9 +55,7 @@ export const ModelName = {
   Account: 'Account',
   Session: 'Session',
   Role: 'Role',
-  Permission: 'Permission',
-  Goal: 'Goal',
-  GoalCompletion: 'GoalCompletion'
+  Permission: 'Permission'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -81,7 +79,8 @@ export const UserScalarFieldEnum = {
   name: 'name',
   email: 'email',
   emailVerified: 'emailVerified',
-  image: 'image'
+  image: 'image',
+  password: 'password'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
@@ -133,27 +132,6 @@ export const PermissionScalarFieldEnum = {
 export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
 
 
-export const GoalScalarFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  title: 'title',
-  description: 'description',
-  active: 'active',
-  createdAt: 'createdAt'
-} as const
-
-export type GoalScalarFieldEnum = (typeof GoalScalarFieldEnum)[keyof typeof GoalScalarFieldEnum]
-
-
-export const GoalCompletionScalarFieldEnum = {
-  id: 'id',
-  goalId: 'goalId',
-  date: 'date'
-} as const
-
-export type GoalCompletionScalarFieldEnum = (typeof GoalCompletionScalarFieldEnum)[keyof typeof GoalCompletionScalarFieldEnum]
-
-
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -174,7 +152,8 @@ export const UserOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name',
   email: 'email',
-  image: 'image'
+  image: 'image',
+  password: 'password'
 } as const
 
 export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
@@ -222,22 +201,4 @@ export const PermissionOrderByRelevanceFieldEnum = {
 } as const
 
 export type PermissionOrderByRelevanceFieldEnum = (typeof PermissionOrderByRelevanceFieldEnum)[keyof typeof PermissionOrderByRelevanceFieldEnum]
-
-
-export const GoalOrderByRelevanceFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  title: 'title',
-  description: 'description'
-} as const
-
-export type GoalOrderByRelevanceFieldEnum = (typeof GoalOrderByRelevanceFieldEnum)[keyof typeof GoalOrderByRelevanceFieldEnum]
-
-
-export const GoalCompletionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  goalId: 'goalId'
-} as const
-
-export type GoalCompletionOrderByRelevanceFieldEnum = (typeof GoalCompletionOrderByRelevanceFieldEnum)[keyof typeof GoalCompletionOrderByRelevanceFieldEnum]
 
