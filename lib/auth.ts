@@ -4,8 +4,10 @@ import Credentials from 'next-auth/providers/credentials';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import bcrypt from 'bcryptjs';
 import prisma from './prisma';
+import authConfig from './auth.config';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  ...authConfig,
   adapter: PrismaAdapter(prisma),
 
   // Obligatorio: Credentials no es compatible con sesión "database".
@@ -39,9 +41,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
 
-  pages: {
-    signIn: '/login',
-  },
+  pages: authConfig.pages,
 
   callbacks: {
     // Con estrategia JWT, esto corre en cada request: el id del usuario
