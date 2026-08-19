@@ -26,6 +26,12 @@ model User {
   // RBAC: Roles y Permisos directos
   roles         Role[] 
   permissions   Permission[] // Permite sumar/restar permisos específicos al usuario por fuera de su rol base
+
+  // Cuentas de Google conectadas para Calendar/Gmail — separadas del login,
+  // porque podés tener login con Credentials y aun así conectar N cuentas
+  // de Google, o conectar cuentas de Google distintas a la que usás para
+  // loguearte.
+  connectedGoogleAccounts ConnectedGoogleAccount[]
 }
 
 // Modelos requeridos por NextAuth para OAuth (Google, GitHub, etc.)
@@ -53,6 +59,25 @@ model Session {
   userId       String
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Cuentas de Google conectadas para acceso a Calendar/Gmail. A propósito NO
+// reusa la tabla Account (esa es solo para login) — acá un mismo userId
+// puede tener varias filas, una por cada cuenta de Google que conectó.
+model ConnectedGoogleAccount {
+  id           String   @id @default(cuid())
+  userId       String
+  label        String // "Personal", "Trabajo" — editable por el usuario
+  googleEmail  String // email de ESA cuenta de Google (para mostrar en la UI)
+  accessToken  String   @db.Text
+  refreshToken String   @db.Text
+  expiresAt    Int // timestamp unix, igual que expires_at de Account
+  scope        String   @db.Text
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, googleEmail])
 }
 
 // ------------------------------------------------------

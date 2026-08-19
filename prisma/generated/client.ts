@@ -57,6 +57,11 @@ export type Account = Prisma.AccountModel
  */
 export type Session = Prisma.SessionModel
 /**
+ * Model ConnectedGoogleAccount
+ * 
+ */
+export type ConnectedGoogleAccount = Prisma.ConnectedGoogleAccountModel
+/**
  * Model Role
  * 
  */

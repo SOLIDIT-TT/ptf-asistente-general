@@ -11,6 +11,7 @@
 export type * from './models/User'
 export type * from './models/Account'
 export type * from './models/Session'
+export type * from './models/ConnectedGoogleAccount'
 export type * from './models/Role'
 export type * from './models/Permission'
 export type * from './commonInputTypes'

@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Account: 'Account',
   Session: 'Session',
+  ConnectedGoogleAccount: 'ConnectedGoogleAccount',
   Role: 'Role',
   Permission: 'Permission'
 } as const
@@ -112,6 +113,21 @@ export const SessionScalarFieldEnum = {
 } as const
 
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
+
+
+export const ConnectedGoogleAccountScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  googleEmail: 'googleEmail',
+  accessToken: 'accessToken',
+  refreshToken: 'refreshToken',
+  expiresAt: 'expiresAt',
+  scope: 'scope',
+  createdAt: 'createdAt'
+} as const
+
+export type ConnectedGoogleAccountScalarFieldEnum = (typeof ConnectedGoogleAccountScalarFieldEnum)[keyof typeof ConnectedGoogleAccountScalarFieldEnum]
 
 
 export const RoleScalarFieldEnum = {
@@ -183,6 +199,19 @@ export const SessionOrderByRelevanceFieldEnum = {
 } as const
 
 export type SessionOrderByRelevanceFieldEnum = (typeof SessionOrderByRelevanceFieldEnum)[keyof typeof SessionOrderByRelevanceFieldEnum]
+
+
+export const ConnectedGoogleAccountOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  googleEmail: 'googleEmail',
+  accessToken: 'accessToken',
+  refreshToken: 'refreshToken',
+  scope: 'scope'
+} as const
+
+export type ConnectedGoogleAccountOrderByRelevanceFieldEnum = (typeof ConnectedGoogleAccountOrderByRelevanceFieldEnum)[keyof typeof ConnectedGoogleAccountOrderByRelevanceFieldEnum]
 
 
 export const RoleOrderByRelevanceFieldEnum = {

@@ -18,6 +18,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     // Google queda afuera hasta que definas AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET.
     // Así evitamos que la app rompa o muestre un botón que no funciona.
+    // Ojo: este Google es solo para LOGIN (perfil básico). El acceso a
+    // Calendar/Gmail se maneja aparte, vía /api/integrations/google/connect,
+    // que soporta conectar varias cuentas — ver lib/services/googleOAuth.service.ts
     ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET ? [Google] : []),
     Credentials({
       credentials: {

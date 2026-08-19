@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { auth, signOut } from '@/lib/auth';
+import WeatherWidget from '@/app/components/WeatherWidget';
+import CalendarWidget from '@/app/components/CalendarWidget';
 
 interface ModuleCard {
   href: string;
@@ -38,7 +40,7 @@ export default async function HomePage() {
           <form
             action={async () => {
               'use server';
-              await signOut({ redirectTo: '/' });
+              await signOut({ redirectTo: '/login' });
             }}
           >
             <button type="submit" className="text-sm font-medium text-foreground/60 underline">
@@ -57,6 +59,10 @@ export default async function HomePage() {
           Hola, {session.user.name || session.user.email}
         </p>
       )}
+
+      <WeatherWidget />
+
+      {session?.user && <CalendarWidget />}
 
       <div className="flex flex-col gap-4">
         {MODULES.map((mod) =>

@@ -10,6 +10,13 @@ export default {
   pages: {
     signIn: '/login',
   },
+  // Sin esto, Auth.js arma las URLs de redirect (callbackUrl, etc.) con un
+  // host por default en vez del que realmente usaste para entrar (IP de red,
+  // dominio, etc.). Es seguro en nuestro caso: solo confiamos en el Host que
+  // el propio servidor Next.js recibe directo, no hay un proxy externo
+  // metiendo headers falsos todavía. Si el día de mañana ponés Caddy/Nginx
+  // delante, hay que revisar esto de nuevo.
+  trustHost: true,
   providers: [],
   callbacks: {
     authorized({ auth, request }) {

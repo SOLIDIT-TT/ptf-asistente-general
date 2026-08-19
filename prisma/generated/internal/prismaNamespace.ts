@@ -400,6 +400,7 @@ export const ModelName = {
   User: 'User',
   Account: 'Account',
   Session: 'Session',
+  ConnectedGoogleAccount: 'ConnectedGoogleAccount',
   Role: 'Role',
   Permission: 'Permission'
 } as const
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "role" | "permission"
+    modelProps: "user" | "account" | "session" | "connectedGoogleAccount" | "role" | "permission"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -616,6 +617,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SessionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    ConnectedGoogleAccount: {
+      payload: Prisma.$ConnectedGoogleAccountPayload<ExtArgs>
+      fields: Prisma.ConnectedGoogleAccountFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConnectedGoogleAccountFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConnectedGoogleAccountFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload>
+        }
+        findFirst: {
+          args: Prisma.ConnectedGoogleAccountFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConnectedGoogleAccountFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload>
+        }
+        findMany: {
+          args: Prisma.ConnectedGoogleAccountFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload>[]
+        }
+        create: {
+          args: Prisma.ConnectedGoogleAccountCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload>
+        }
+        createMany: {
+          args: Prisma.ConnectedGoogleAccountCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ConnectedGoogleAccountDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload>
+        }
+        update: {
+          args: Prisma.ConnectedGoogleAccountUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload>
+        }
+        deleteMany: {
+          args: Prisma.ConnectedGoogleAccountDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConnectedGoogleAccountUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ConnectedGoogleAccountUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConnectedGoogleAccountPayload>
+        }
+        aggregate: {
+          args: Prisma.ConnectedGoogleAccountAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConnectedGoogleAccount>
+        }
+        groupBy: {
+          args: Prisma.ConnectedGoogleAccountGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConnectedGoogleAccountGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConnectedGoogleAccountCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConnectedGoogleAccountCountAggregateOutputType> | number
         }
       }
     }
@@ -830,6 +897,21 @@ export const SessionScalarFieldEnum = {
 export type SessionScalarFieldEnum = (typeof SessionScalarFieldEnum)[keyof typeof SessionScalarFieldEnum]
 
 
+export const ConnectedGoogleAccountScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  googleEmail: 'googleEmail',
+  accessToken: 'accessToken',
+  refreshToken: 'refreshToken',
+  expiresAt: 'expiresAt',
+  scope: 'scope',
+  createdAt: 'createdAt'
+} as const
+
+export type ConnectedGoogleAccountScalarFieldEnum = (typeof ConnectedGoogleAccountScalarFieldEnum)[keyof typeof ConnectedGoogleAccountScalarFieldEnum]
+
+
 export const RoleScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -899,6 +981,19 @@ export const SessionOrderByRelevanceFieldEnum = {
 } as const
 
 export type SessionOrderByRelevanceFieldEnum = (typeof SessionOrderByRelevanceFieldEnum)[keyof typeof SessionOrderByRelevanceFieldEnum]
+
+
+export const ConnectedGoogleAccountOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  googleEmail: 'googleEmail',
+  accessToken: 'accessToken',
+  refreshToken: 'refreshToken',
+  scope: 'scope'
+} as const
+
+export type ConnectedGoogleAccountOrderByRelevanceFieldEnum = (typeof ConnectedGoogleAccountOrderByRelevanceFieldEnum)[keyof typeof ConnectedGoogleAccountOrderByRelevanceFieldEnum]
 
 
 export const RoleOrderByRelevanceFieldEnum = {
@@ -1106,6 +1201,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   account?: Prisma.AccountOmit
   session?: Prisma.SessionOmit
+  connectedGoogleAccount?: Prisma.ConnectedGoogleAccountOmit
   role?: Prisma.RoleOmit
   permission?: Prisma.PermissionOmit
 }

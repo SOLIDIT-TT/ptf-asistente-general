@@ -1,0 +1,1077 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  HardDrive, User, Lock, Loader2, Bell, MapPin, 
+  CloudSun, Clock, Users, FileText, Wrench, CheckSquare,
+  Sun, Moon, ChevronLeft, Gamepad2, Calculator, Timer, Minus, Plus, RotateCcw,
+  X, UserPlus
+} from 'lucide-react';
+
+export default function SolidItApp() {
+  const [currentView, setCurrentView] = useState('login'); // Reemplazamos isAuthenticated por un sistema de vistas
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [dateTime, setDateTime] = useState({ date: 'Cargando...', time: '' });
+  const [isDarkMode, setIsDarkMode] = useState(true); // Iniciamos en modo oscuro por defecto (Solid IT vibe)
+
+  // Efecto para inicializar la fecha y hora sin problemas de hidratación
+  useEffect(() => {
+    const updateDateTime = () => {
+      const now = new Date();
+      setDateTime({
+        date: now.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }),
+        time: now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+      });
+    };
+    
+    updateDateTime();
+    const interval = setInterval(updateDateTime, 60000); // Actualiza cada minuto
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleLogin = (e) => {
+    e.preventDefault(); 
+    setIsAuthenticating(true);
+    
+    // Simular llamada al backend
+    setTimeout(() => {
+      setIsAuthenticating(false);
+      setCurrentView('dashboard'); // Cambiamos la vista al dashboard
+    }, 1200);
+  };
+
+  // Función central que decide qué pantalla mostrar según el estado 'currentView'
+  const renderView = () => {
+    switch (currentView) {
+      case 'login':
+        return (
+          <div className="h-full w-full flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-900 px-6 font-sans text-slate-800 transition-colors duration-300">
+            <div className="w-full max-w-sm flex flex-col items-center animate-[fadeIn_0.5s_ease-out]">
+              
+              {/* Logo SOLID IT */}
+              <div className="w-16 h-16 bg-sky-600 flex items-center justify-center rounded-sm mb-6 border-b-4 border-cyan-500 shadow-lg shadow-sky-900/20">
+                <HardDrive className="text-white" size={32} />
+              </div>
+              
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-wide transition-colors">SOLID IT</h1>
+              <p className="text-slate-500 dark:text-slate-400 mb-10 text-sm font-mono mt-1 uppercase transition-colors">Sistema de Gestión Móvil</p>
+              
+              {/* Formulario de Login */}
+              <form onSubmit={handleLogin} className="w-full space-y-4 bg-white dark:bg-slate-800 p-6 rounded-lg border border-slate-200 dark:border-slate-700 shadow-xl transition-colors">
+                <div>
+                  <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1 uppercase">Usuario / ID</label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" size={18} />
+                    <input 
+                      type="text" 
+                      defaultValue="admin.sys" 
+                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white pl-10 pr-3 py-2.5 rounded text-sm focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-600 transition-all" 
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-mono text-slate-500 dark:text-slate-400 mb-1 uppercase">Clave de Acceso</label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" size={18} />
+                    <input 
+                      type="password" 
+                      defaultValue="********" 
+                      className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white pl-10 pr-3 py-2.5 rounded text-sm focus:outline-none focus:border-sky-600 focus:ring-1 focus:ring-sky-600 transition-all" 
+                    />
+                  </div>
+                </div>
+                
+                <button 
+                  type="submit" 
+                  disabled={isAuthenticating}
+                  className="w-full bg-sky-600 hover:bg-sky-500 text-white font-medium py-3 rounded mt-4 transition-colors text-sm uppercase tracking-wider border-b-2 border-sky-800 active:border-b-0 active:translate-y-[2px] flex justify-center items-center disabled:opacity-80"
+                >
+                  {isAuthenticating ? (
+                    <><Loader2 className="animate-spin mr-2" size={18} /> Validando...</>
+                  ) : (
+                    'Autenticar'
+                  )}
+                </button>
+              </form>
+              
+              <div className="mt-6 flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono transition-colors">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Conexión Segura (TLS)
+              </div>
+            </div>
+          </div>
+        );
+
+      case 'dashboard':
+        return (
+          <div className="h-full w-full flex flex-col bg-slate-50 dark:bg-slate-900 font-sans overflow-hidden animate-[fadeIn_0.3s_ease-out] transition-colors duration-300">
+            {/* HEADER */}
+            <header className="pt-10 pb-4 px-5 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 z-10 flex-shrink-0 transition-colors">
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-slate-900 dark:bg-slate-950 text-white rounded flex items-center justify-center font-bold text-lg border border-slate-800">
+                    AS
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight transition-colors">Admin. Sistemas</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-mono transition-colors">
+                      {dateTime.date} | {dateTime.time}
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <button 
+                    onClick={() => setIsDarkMode(!isDarkMode)}
+                    className="text-slate-400 hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400 transition-colors p-2 rounded-full bg-slate-100 dark:bg-slate-700"
+                  >
+                    {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+                  </button>
+                  <button className="relative text-slate-500 dark:text-slate-400 hover:text-sky-600 dark:hover:text-sky-400 transition-colors p-2">
+                    <Bell size={24} />
+                    <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white dark:border-slate-800"></span>
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            {/* ÁREA SCROLLABLE */}
+            <main className="flex-1 overflow-y-auto pb-10">
+              <div className="px-5 pt-5 space-y-6">
+                
+                {/* Módulo Clima - Ahora usa tu Widget */}
+                <WeatherWidget />
+
+                {/* Módulo Agenda */}
+                <div>
+                  <div className="flex justify-between items-end mb-3">
+                    <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide transition-colors">Agenda Próxima</h3>
+                    <button className="text-xs text-sky-600 dark:text-sky-400 font-medium hover:underline transition-colors">Ver todo</button>
+                  </div>
+                  <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden transition-colors">
+                    <div className="flex p-4 border-b border-slate-100 dark:border-slate-700 items-start gap-3 transition-colors">
+                      <div className="w-2 h-2 rounded-full bg-sky-500 mt-1.5 flex-shrink-0"></div>
+                      <div className="flex-1">
+                        <h4 className="text-sm font-bold text-slate-800 dark:text-white transition-colors">Reunión de Sincronización IT</h4>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1 transition-colors">
+                          <Clock size={12} /> 10:30 - 11:15 • Sala Meet A
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Herramientas (Grid) */}
+                <div>
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide mb-3 transition-colors">Herramientas</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <ShortcutButton icon={<Users size={24} className="text-slate-600 dark:text-slate-300 transition-colors" />} title="Directorio" subtitle="Contactos" />
+                    <ShortcutButton icon={<FileText size={24} className="text-slate-600 dark:text-slate-300 transition-colors" />} title="Documentos" subtitle="Políticas IT" />
+                    {/* Botón que navega al nuevo módulo */}
+                    <ShortcutButton 
+                      icon={<Gamepad2 size={24} className="text-slate-600 dark:text-slate-300 transition-colors" />} 
+                      title="Anotadores" 
+                      subtitle="Juegos y contadores" 
+                      onClick={() => setCurrentView('anotadores_hub')}
+                    />
+                    <ShortcutButton icon={<CheckSquare size={24} className="text-slate-600 dark:text-slate-300 transition-colors" />} title="Aprobaciones" subtitle="Pendientes (3)" />
+                  </div>
+                </div>
+
+              </div>
+            </main>
+          </div>
+        );
+
+      /* RUTAS DEL MÓDULO ANOTADORES */
+      case 'anotadores_hub': return <AnotadoresHub onNavigate={setCurrentView} />;
+      case 'anotador_truco': return <AnotadorTruco onNavigate={setCurrentView} />;
+      case 'anotador_universal': return <AnotadorUniversal onNavigate={setCurrentView} />;
+      case 'anotador_regresivo': return <AnotadorRegresivo onNavigate={setCurrentView} />;
+      
+      default: return null;
+    }
+  };
+
+  // Renderizado Principal Limpio (Controla el Tema)
+  return (
+    <div className={`${isDarkMode ? 'dark' : ''} h-screen w-full`}>
+      {renderView()}
+    </div>
+  );
+}
+
+// Componente auxiliar para los botones (Añadimos onClick)
+function ShortcutButton({ icon, title, subtitle, onClick }) {
+  return (
+    <button 
+      onClick={onClick}
+      className="bg-white dark:bg-slate-800 p-4 rounded-none border-2 border-slate-300 dark:border-slate-700 flex flex-col gap-2 text-left active:bg-slate-50 dark:active:bg-slate-700 transition-colors w-full shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)] hover:translate-y-[-2px] active:translate-y-[2px] active:shadow-none"
+    >
+      {icon}
+      <div>
+        <span className="block text-sm font-bold text-slate-800 dark:text-white transition-colors">{title}</span>
+        <span className="block text-xs text-slate-500 dark:text-slate-400 transition-colors">{subtitle}</span>
+      </div>
+    </button>
+  );
+}
+
+// --- COMPONENTES DEL MÓDULO ANOTADORES ---
+
+function AnotadoresHub({ onNavigate }) {
+  return (
+    <div className="h-full w-full flex flex-col bg-slate-50 dark:bg-slate-900 font-sans animate-[fadeIn_0.3s_ease-out] transition-colors duration-300">
+      {}
+      <header className="pt-10 pb-4 px-5 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center gap-4 transition-colors">
+        <button onClick={() => onNavigate('dashboard')} className="p-2 -ml-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+          <ChevronLeft size={24} />
+        </button>
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Anotadores</h2>
+      </header>
+      
+      {}
+      <main className="flex-1 flex flex-col justify-center overflow-hidden py-4">
+        <div className="px-5 mb-6 text-center">
+          <p className="text-sm font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Desliza para explorar</p>
+        </div>
+        
+        {/* Carrusel (Scroll horizontal nativo con snap) */}
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-6 px-8 pb-10 pt-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:'none'] [scrollbar-width:'none'] items-stretch">
+          
+          {/* Card: Truco */}
+          <div className="w-[80vw] max-w-[320px] flex-shrink-0 snap-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xl flex flex-col items-center p-8 transition-colors">
+            <div className="w-24 h-24 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-6 shadow-inner border border-emerald-200 dark:border-emerald-800/50">
+              <Gamepad2 size={40} strokeWidth={1.5} />
+            </div>
+            <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-3">Truco</h3>
+            <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-8 flex-1 leading-relaxed">
+              Anotador clásico a 15/30 puntos para equipos "Nosotros vs Ellos" con formato tradicional.
+            </p>
+            <button onClick={() => onNavigate('anotador_truco')} className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-colors uppercase tracking-widest text-xs shadow-md shadow-emerald-900/20 active:translate-y-1">
+              Abrir Anotador
+            </button>
+          </div>
+
+          {/* Card: Universal */}
+          <div className="w-[80vw] max-w-[320px] flex-shrink-0 snap-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xl flex flex-col items-center p-8 transition-colors">
+            <div className="w-24 h-24 rounded-full bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center text-sky-600 dark:text-sky-400 mb-6 shadow-inner border border-sky-200 dark:border-sky-800/50">
+              <Calculator size={40} strokeWidth={1.5} />
+            </div>
+            <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-3">Universal</h3>
+            <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-8 flex-1 leading-relaxed">
+              Contador libre (+/-) ideal para juegos de mesa, competencias de equipos múltiples o deportes.
+            </p>
+            <button onClick={() => onNavigate('anotador_universal')} className="w-full py-4 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl transition-colors uppercase tracking-widest text-xs shadow-md shadow-sky-900/20 active:translate-y-1">
+              Abrir Anotador
+            </button>
+          </div>
+
+          {/* Card: Regresivo */}
+          <div className="w-[80vw] max-w-[320px] flex-shrink-0 snap-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-xl flex flex-col items-center p-8 transition-colors">
+            <div className="w-24 h-24 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 mb-6 shadow-inner border border-orange-200 dark:border-orange-800/50">
+              <Timer size={40} strokeWidth={1.5} />
+            </div>
+            <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-3">Regresivo</h3>
+            <p className="text-center text-sm text-slate-500 dark:text-slate-400 mb-8 flex-1 leading-relaxed">
+              Descuento rápido desde una cifra objetivo mediante botonera táctica. Ideal para TCG o dardos.
+            </p>
+            <button onClick={() => onNavigate('anotador_regresivo')} className="w-full py-4 bg-orange-600 hover:bg-orange-500 text-white font-bold rounded-xl transition-colors uppercase tracking-widest text-xs shadow-md shadow-orange-900/20 active:translate-y-1">
+              Abrir Anotador
+            </button>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  );
+}
+
+const TRUCO_GROUP_SIZE = 5;
+const TRUCO_STAGE_SIZE = 15;
+const TRUCO_GROUPS_PER_STAGE = TRUCO_STAGE_SIZE / TRUCO_GROUP_SIZE;
+
+function TallyGroupRustic({ count, tone }) {
+  // Colores rústicos: tiza/carbón/tinta (adaptado a claro/oscuro)
+  const activeClass = tone === 'green' 
+    ? 'stroke-emerald-700 dark:stroke-emerald-500' 
+    : 'stroke-rose-800 dark:stroke-rose-500';
+  const idleClass = 'stroke-amber-900/10 dark:stroke-stone-500/20';
+
+  // Coordenadas con ligeras imperfecciones para simular trazo a mano alzada
+  return (
+    <svg viewBox="0 0 30 30" className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 mx-auto drop-shadow-sm">
+      <line x1="6" y1="4" x2="4" y2="26" strokeWidth="2.5" strokeLinecap="round" className={count >= 1 ? activeClass : idleClass} />
+      <line x1="5" y1="5" x2="26" y2="4" strokeWidth="2.5" strokeLinecap="round" className={count >= 2 ? activeClass : idleClass} />
+      <line x1="25" y1="6" x2="26" y2="25" strokeWidth="2.5" strokeLinecap="round" className={count >= 3 ? activeClass : idleClass} />
+      <line x1="4" y1="25" x2="26" y2="26" strokeWidth="2.5" strokeLinecap="round" className={count >= 4 ? activeClass : idleClass} />
+      <line x1="3" y1="3" x2="27" y2="27" strokeWidth="3" strokeLinecap="round" className={count >= 5 ? activeClass : 'stroke-transparent'} />
+    </svg>
+  );
+}
+
+function TallyBoardRustic({ score, onTap }) {
+  const stage = score < TRUCO_STAGE_SIZE ? 0 : 1;
+  const visualScore = score - stage * TRUCO_STAGE_SIZE;
+  const tone = stage === 1 ? 'green' : 'red';
+
+  const groups = Array.from({ length: TRUCO_GROUPS_PER_STAGE }, (_, i) =>
+    Math.max(0, Math.min(TRUCO_GROUP_SIZE, visualScore - i * TRUCO_GROUP_SIZE))
+  );
+
+  return (
+    <button
+      type="button"
+      onClick={onTap}
+      className="flex flex-col items-center gap-3 rounded-xl p-3 transition active:scale-95 w-full border border-dashed border-transparent hover:border-amber-900/20 dark:hover:border-stone-600/50"
+    >
+      <span className={`text-sm font-serif font-bold uppercase tracking-widest opacity-80 ${stage === 1 ? 'text-emerald-700 dark:text-emerald-500' : 'text-rose-800 dark:text-rose-500'}`}>
+        {stage === 1 ? 'Buenas' : 'Malas'}
+      </span>
+      <div className="flex flex-col gap-4">
+        {groups.map((count, i) => (
+          <TallyGroupRustic key={i} count={count} tone={tone} />
+        ))}
+      </div>
+    </button>
+  );
+}
+
+function AnotadorTruco({ onNavigate }) {
+  const [scoreNosotros, setScoreNosotros] = useState(0);
+  const [scoreEllos, setScoreEllos] = useState(0);
+
+  const addScore = (team, amount) => {
+    if (team === 'nosotros') setScoreNosotros(prev => Math.min(30, Math.max(0, prev + amount)));
+    if (team === 'ellos') setScoreEllos(prev => Math.min(30, Math.max(0, prev + amount)));
+  };
+
+  const resetGame = () => {
+    setScoreNosotros(0);
+    setScoreEllos(0);
+  };
+
+  const winner = scoreNosotros >= 30 ? 'Nosotros' : scoreEllos >= 30 ? 'Ellos' : null;
+
+  return (
+    <div className="h-full w-full flex flex-col bg-[#fdfaf3] dark:bg-stone-900 font-sans animate-[fadeIn_0.3s_ease-out] transition-colors duration-300">
+      <header className="pt-10 pb-4 px-5 bg-amber-900 dark:bg-stone-950 border-b-4 border-amber-800 dark:border-stone-800 flex justify-between items-center transition-colors shadow-md z-10">
+        <div className="flex items-center gap-3">
+          <button onClick={() => onNavigate('anotadores_hub')} className="p-2 -ml-2 rounded-full hover:bg-amber-800 dark:hover:bg-stone-800 text-amber-100 transition-colors">
+            <ChevronLeft size={24} />
+          </button>
+          <h2 className="text-lg font-serif font-bold text-amber-50 tracking-wide">Truco</h2>
+        </div>
+        <button onClick={resetGame} className="p-2 rounded-full text-amber-200/70 hover:text-white transition-colors" title="Limpiar Mesa">
+          <RotateCcw size={20} />
+        </button>
+      </header>
+      
+      <main className="flex-1 overflow-y-auto px-4 py-6">
+        
+        {winner && (
+          <div className="mb-6 rounded-sm bg-amber-800 dark:bg-stone-800 p-4 text-center text-amber-50 shadow-lg border border-amber-700/50 dark:border-stone-700 animate-[fadeIn_0.5s_ease-out]">
+            <p className="text-xl font-serif font-bold tracking-wide">¡Ganó {winner}! 🍻</p>
+          </div>
+        )}
+
+        <div className="flex gap-4 min-h-[400px]">
+          {/* Columna Nosotros */}
+          <div className="flex-1 flex flex-col items-center bg-[#f4ebd0] dark:bg-[#292524] rounded-sm border-2 border-amber-900/10 dark:border-stone-800 p-4 shadow-[inset_0_0_20px_rgba(120,53,15,0.05)] dark:shadow-[inset_0_0_20px_rgba(0,0,0,0.2)]">
+            <h3 className="text-lg font-serif font-bold text-amber-900 dark:text-stone-300 uppercase tracking-widest mb-1">Nosotros</h3>
+            <span className="text-2xl font-serif font-bold text-amber-950/30 dark:text-stone-500/30 mb-4">{scoreNosotros}</span>
+            
+            <div className="flex-1 w-full flex flex-col justify-center">
+              <TallyBoardRustic score={scoreNosotros} onTap={() => addScore('nosotros', 1)} />
+            </div>
+            
+            <div className="mt-8 flex w-full gap-2 border-t border-amber-900/10 dark:border-stone-700/50 pt-4">
+              <button onClick={() => addScore('nosotros', -1)} disabled={scoreNosotros <= 0} className="flex-1 rounded border border-amber-900/20 dark:border-stone-700 py-3 text-xl font-bold text-amber-900 dark:text-stone-400 disabled:opacity-30 active:bg-amber-900/5">
+                −
+              </button>
+              <button onClick={() => addScore('nosotros', 1)} className="flex-1 rounded bg-amber-800 dark:bg-stone-700 py-3 text-xl font-bold text-amber-50 shadow-sm active:bg-amber-900 dark:active:bg-stone-600">
+                +
+              </button>
+            </div>
+          </div>
+
+          {/* Columna Ellos */}
+          <div className="flex-1 flex flex-col items-center bg-[#f4ebd0] dark:bg-[#292524] rounded-sm border-2 border-amber-900/10 dark:border-stone-800 p-4 shadow-[inset_0_0_20px_rgba(120,53,15,0.05)] dark:shadow-[inset_0_0_20px_rgba(0,0,0,0.2)]">
+            <h3 className="text-lg font-serif font-bold text-amber-900 dark:text-stone-300 uppercase tracking-widest mb-1">Ellos</h3>
+            <span className="text-2xl font-serif font-bold text-amber-950/30 dark:text-stone-500/30 mb-4">{scoreEllos}</span>
+            
+            <div className="flex-1 w-full flex flex-col justify-center">
+              <TallyBoardRustic score={scoreEllos} onTap={() => addScore('ellos', 1)} />
+            </div>
+            
+            <div className="mt-8 flex w-full gap-2 border-t border-amber-900/10 dark:border-stone-700/50 pt-4">
+              <button onClick={() => addScore('ellos', -1)} disabled={scoreEllos <= 0} className="flex-1 rounded border border-amber-900/20 dark:border-stone-700 py-3 text-xl font-bold text-amber-900 dark:text-stone-400 disabled:opacity-30 active:bg-amber-900/5">
+                −
+              </button>
+              <button onClick={() => addScore('ellos', 1)} className="flex-1 rounded bg-amber-800 dark:bg-stone-700 py-3 text-xl font-bold text-amber-50 shadow-sm active:bg-amber-900 dark:active:bg-stone-600">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+
+function UniversalSetupForm({ onSubmit }) {
+  const [names, setNames] = useState(['', '']);
+  const [target, setTarget] = useState('100');
+
+  const updateName = (index, value) => {
+    setNames((prev) => prev.map((n, i) => (i === index ? value : n)));
+  };
+  const addPlayerField = () => setNames((prev) => [...prev, '']);
+  const removePlayerField = (index) => {
+    setNames((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const cleanNames = names.map((n) => n.trim()).filter(Boolean);
+  const targetValue = parseInt(target, 10);
+  const canSubmit = cleanNames.length >= 2 && !Number.isNaN(targetValue) && targetValue > 0;
+
+  const handleSubmit = () => {
+    if (!canSubmit) return;
+    onSubmit(cleanNames, targetValue);
+  };
+
+  return (
+    <div className="flex-1 overflow-y-auto p-4 flex flex-col items-center justify-center animate-[fadeIn_0.3s_ease-out]">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 shadow-[4px_4px_0px_rgba(148,163,184,0.5)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)] rounded-none">
+        
+        <header className="bg-slate-200 dark:bg-slate-800 p-3 border-b-2 border-slate-300 dark:border-slate-700 flex items-center gap-2">
+          <div className="w-2 h-2 bg-slate-400 dark:bg-cyan-500"></div>
+          <h1 className="text-sm font-mono font-bold uppercase tracking-widest text-slate-800 dark:text-cyan-400">SYS.INIT // CONFIG</h1>
+        </header>
+
+        <div className="p-6 flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Puntaje Objetivo (MAX_SCORE)</label>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1}
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              className="rounded-none border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-500 dark:focus:border-cyan-500 transition-colors"
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Entidades (Jugadores)</label>
+            {names.map((name, i) => (
+              <div key={i} className="flex gap-2">
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => updateName(i, e.target.value)}
+                  placeholder={`USER_${i + 1}`}
+                  className="flex-1 rounded-none border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-slate-500 dark:focus:border-cyan-500 transition-colors"
+                />
+                {names.length > 2 && (
+                  <button
+                    onClick={() => removePlayerField(i)}
+                    className="w-10 flex items-center justify-center rounded-none border-2 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-red-500 font-mono hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            ))}
+            <button
+              onClick={addPlayerField}
+              className="mt-2 rounded-none border-2 border-dashed border-slate-300 dark:border-slate-700 py-2 text-xs font-mono font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 uppercase transition-colors"
+            >
+              + Añadir Registro
+            </button>
+          </div>
+
+          <button
+            onClick={handleSubmit}
+            disabled={!canSubmit}
+            className="mt-4 rounded-none border-2 border-transparent bg-slate-800 dark:bg-cyan-600 py-3 font-mono font-bold uppercase tracking-wider text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 dark:hover:bg-cyan-500 active:translate-y-[2px] transition-all"
+          >
+            Ejecutar Partida
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UniversalRoundForm({ players, onConfirm }) {
+  const [values, setValues] = useState({});
+
+  const updateValue = (playerId, value) => {
+    setValues((prev) => ({ ...prev, [playerId]: value }));
+  };
+
+  const handleConfirm = () => {
+    const pointsByPlayer = {};
+    players.forEach((p) => {
+      const raw = values[p.id];
+      const parsed = raw ? parseInt(raw, 10) : 0;
+      pointsByPlayer[p.id] = Number.isNaN(parsed) ? 0 : parsed;
+    });
+    onConfirm(pointsByPlayer);
+    setValues({});
+  };
+
+  return (
+    <div className="flex flex-col border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-none shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]">
+      <header className="bg-slate-100 dark:bg-slate-800 px-4 py-2 border-b-2 border-slate-300 dark:border-slate-700">
+        <h2 className="text-xs font-mono font-bold uppercase tracking-wide text-slate-600 dark:text-cyan-400">
+          &gt; Input_Ronda_Actual
+        </h2>
+      </header>
+      
+      <div className="p-4 flex flex-col gap-3">
+        {players.map((p) => (
+          <div key={p.id} className="flex items-center justify-between gap-3 border-b border-dashed border-slate-200 dark:border-slate-700 pb-2 last:border-0 last:pb-0">
+            <span className="text-sm font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">{p.name}</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              value={values[p.id] ?? ''}
+              onChange={(e) => updateValue(p.id, e.target.value)}
+              placeholder="0"
+              className="w-24 rounded-none border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1.5 text-center font-mono text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 dark:focus:border-cyan-500 transition-colors"
+            />
+          </div>
+        ))}
+        <button
+          onClick={handleConfirm}
+          className="mt-2 rounded-none bg-slate-800 dark:bg-slate-700 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-white hover:bg-slate-700 dark:hover:bg-slate-600 active:translate-y-[1px] transition-all"
+        >
+          Commit Datos
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function UniversalHistory({ rounds, players }) {
+  if (rounds.length === 0) {
+    return (
+      <div className="p-4 border-2 border-dashed border-slate-300 dark:border-slate-700 text-center font-mono text-xs text-slate-500">
+        NO_DATA_FOUND // Aún no hay rondas.
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-none shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]">
+      <table className="w-full text-sm font-mono text-left whitespace-nowrap">
+        <thead className="bg-slate-100 dark:bg-slate-800 border-b-2 border-slate-300 dark:border-slate-700">
+          <tr>
+            <th className="p-3 font-bold text-slate-600 dark:text-cyan-400">#Rnd</th>
+            {players.map((p) => (
+              <th key={p.id} className="p-3 text-right font-bold text-slate-600 dark:text-cyan-400 uppercase">
+                {p.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200 dark:divide-slate-700/50 text-slate-700 dark:text-slate-300">
+          {[...rounds].reverse().map((round) => (
+            <tr key={round.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+              <td className="p-3 font-bold text-slate-400 dark:text-slate-500">
+                {String(round.roundNumber).padStart(2, '0')}
+              </td>
+              {players.map((p) => {
+                const pts = round.pointsByPlayer[p.id] ?? 0;
+                return (
+                  <td key={p.id} className={`p-3 text-right ${pts > 0 ? 'text-emerald-600 dark:text-emerald-400 font-bold' : pts < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>
+                    {pts > 0 ? `+${pts}` : pts}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MidGameAddPlayer({ onAdd }) {
+  const [name, setName] = useState('');
+
+  const handleAdd = () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    onAdd(trimmed);
+    setName('');
+  };
+
+  return (
+    <div className="flex gap-2">
+      <div className="relative flex-1">
+        <span className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500 font-mono font-bold">&gt;</span>
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
+          placeholder="New_User_Id"
+          className="w-full rounded-none border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-3 py-2 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-slate-500 dark:focus:border-cyan-500 transition-colors"
+        />
+      </div>
+      <button 
+        onClick={handleAdd} 
+        disabled={!name.trim()} 
+        className="rounded-none border-2 border-slate-800 dark:border-cyan-700 bg-slate-800 dark:bg-slate-800/50 px-4 text-sm font-mono font-bold text-white dark:text-cyan-400 disabled:opacity-40 hover:bg-slate-700 dark:hover:bg-cyan-900 transition-colors uppercase tracking-wider"
+      >
+        Inyectar
+      </button>
+    </div>
+  );
+}
+
+function AnotadorUniversal({ onNavigate }) {
+  const [gameState, setGameState] = useState('setup'); // 'setup' | 'playing' | 'finished'
+  const [players, setPlayers] = useState([]);
+  const [targetScore, setTargetScore] = useState(100);
+  const [rounds, setRounds] = useState([]);
+
+  const handleSetupComplete = (names, target) => {
+    const newPlayers = names.map((name, i) => ({
+      id: `p${Date.now()}_${i}`,
+      name: name,
+      totalScore: 0,
+    }));
+    setPlayers(newPlayers);
+    setTargetScore(target);
+    setRounds([]);
+    setGameState('playing');
+  };
+
+  const handleRoundConfirm = (pointsByPlayer) => {
+    setPlayers((prevPlayers) => {
+      let anyWinner = false;
+      const updatedPlayers = prevPlayers.map((p) => {
+        const roundPoints = pointsByPlayer[p.id] || 0;
+        const newScore = p.totalScore + roundPoints;
+        if (newScore >= targetScore) anyWinner = true;
+        return { ...p, totalScore: newScore };
+      });
+
+      setRounds((prevRounds) => [
+        ...prevRounds,
+        {
+          id: `r${Date.now()}`,
+          roundNumber: prevRounds.length + 1,
+          pointsByPlayer,
+        },
+      ]);
+
+      if (anyWinner) {
+        setGameState('finished');
+      }
+      return updatedPlayers;
+    });
+  };
+
+  const handleMidGameAddPlayer = (name) => {
+    setPlayers(prev => [
+      ...prev,
+      { id: `p${Date.now()}`, name, totalScore: 0 }
+    ]);
+  };
+
+  const resetGame = () => {
+    setGameState('setup');
+    setPlayers([]);
+    setRounds([]);
+  };
+
+  const winners = players.filter(p => p.totalScore >= targetScore);
+
+  return (
+    <div className="h-full w-full flex flex-col bg-slate-100 dark:bg-slate-950 font-sans animate-[fadeIn_0.3s_ease-out] transition-colors duration-300">
+      <header className="pt-10 pb-4 px-5 bg-slate-200 dark:bg-slate-900 border-b-2 border-slate-300 dark:border-slate-800 flex justify-between items-center transition-colors shadow-sm z-10">
+        <div className="flex items-center gap-3">
+          <button onClick={() => onNavigate('anotadores_hub')} className="p-2 -ml-2 rounded-none bg-slate-300/50 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-cyan-400 border border-slate-400 dark:border-cyan-900/50 transition-colors">
+            <ChevronLeft size={20} />
+          </button>
+          <h2 className="text-sm font-mono font-bold text-slate-800 dark:text-cyan-400 uppercase tracking-widest flex items-center gap-2">
+            <Calculator size={16} /> Universal
+          </h2>
+        </div>
+        {gameState !== 'setup' && (
+          <button onClick={resetGame} className="p-2 rounded-none bg-slate-300/50 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-cyan-400 border border-slate-400 dark:border-slate-700 transition-colors" title="Abortar Partida">
+            <RotateCcw size={16} />
+          </button>
+        )}
+      </header>
+
+      <main className="flex-1 overflow-y-auto flex flex-col p-4 gap-4">
+        {gameState === 'setup' && (
+          <UniversalSetupForm onSubmit={handleSetupComplete} />
+        )}
+
+        {(gameState === 'playing' || gameState === 'finished') && (
+          <div className="flex flex-col gap-6 animate-[fadeIn_0.3s_ease-out] pb-10">
+            
+            {/* Cabecera de Estado */}
+            <div className="flex justify-between items-end border-b-2 border-slate-300 dark:border-slate-700 pb-2">
+              <div>
+                <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest block">Objetivo (MAX)</span>
+                <span className="text-xl font-mono font-black text-slate-800 dark:text-cyan-400">{targetScore}</span>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest block">Rondas</span>
+                <span className="text-xl font-mono font-black text-slate-800 dark:text-cyan-400">{rounds.length}</span>
+              </div>
+            </div>
+
+            {/* Panel de Ganador */}
+            {gameState === 'finished' && winners.length > 0 && (
+              <div className="bg-emerald-100 dark:bg-emerald-900/30 border-2 border-emerald-400 dark:border-emerald-500/50 p-4 shadow-[4px_4px_0px_rgba(52,211,153,0.3)] dark:shadow-[4px_4px_0px_rgba(4,120,87,0.5)] flex items-center gap-4 animate-[pulse_2s_ease-in-out_infinite]">
+                 <div className="w-12 h-12 bg-emerald-500 rounded-none flex items-center justify-center flex-shrink-0">
+                    <span className="text-2xl">🏆</span>
+                 </div>
+                 <div>
+                    <h3 className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-widest">Target Alcanzado</h3>
+                    <p className="text-lg font-mono font-black text-emerald-900 dark:text-emerald-300">
+                      {winners.map(w => w.name).join(' & ')}
+                    </p>
+                 </div>
+              </div>
+            )}
+
+            {/* Totales Actuales */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {players.map(p => (
+                <div key={p.id} className="bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 p-3 shadow-[2px_2px_0px_rgba(148,163,184,0.3)] dark:shadow-[2px_2px_0px_rgba(15,23,42,1)] flex flex-col items-center justify-center relative overflow-hidden group">
+                  <div className={`absolute top-0 left-0 w-full h-1 ${p.totalScore >= targetScore ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-800'}`}></div>
+                  <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase mt-1 w-full text-center truncate">{p.name}</span>
+                  <span className={`text-2xl font-mono font-black mt-1 ${p.totalScore >= targetScore ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-white'}`}>
+                    {p.totalScore}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Formulario de Nueva Ronda (solo si está jugando) */}
+            {gameState === 'playing' && (
+              <UniversalRoundForm players={players} onConfirm={handleRoundConfirm} />
+            )}
+
+            {/* Añadir Jugador en Medio de la Partida */}
+            {gameState === 'playing' && (
+               <MidGameAddPlayer onAdd={handleMidGameAddPlayer} />
+            )}
+
+            {/* Historial de Rondas */}
+            <div className="flex flex-col gap-2 mt-4">
+               <h3 className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                 <FileText size={14} /> Log_Eventos
+               </h3>
+               <UniversalHistory rounds={rounds} players={players} />
+            </div>
+
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+function WeatherWidget() {
+  const [status, setStatus] = useState('idle'); // 'idle' | 'locating' | 'loading' | 'ready' | 'denied' | 'insecure' | 'error'
+  const [weather, setWeather] = useState(null);
+
+  const fetchWeather = () => {
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setStatus('insecure');
+      return;
+    }
+
+    if (!('geolocation' in navigator)) {
+      setStatus('error');
+      return;
+    }
+
+    setStatus('locating');
+
+    // MOCK: Simulamos el tiempo de espera y la respuesta de tu servicio
+    setTimeout(() => {
+      setStatus('loading');
+      setTimeout(() => {
+        setWeather({
+          temperature: 24,
+          weatherCode: 1, // Despejado
+          apparentTemperature: 26,
+          humidity: 60,
+          windSpeed: 15,
+          emoji: '🌤️',
+          label: 'Parcialmente Nublado'
+        });
+        setStatus('ready');
+      }, 800);
+    }, 500);
+
+    /* 
+    // CÓDIGO REAL COMENTADO PARA CUANDO TENGAS EL SERVICIO
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        setStatus('loading');
+        try {
+          const data = await getCurrentWeather(coords.latitude, coords.longitude);
+          setWeather(data);
+          setStatus('ready');
+        } catch {
+          setStatus('error');
+        }
+      },
+      (err) => {
+        setStatus(err.code === err.PERMISSION_DENIED ? 'denied' : 'error');
+      },
+      { timeout: 10_000 }
+    );
+    */
+  };
+
+  useEffect(() => {
+    fetchWeather();
+  }, []);
+
+  if (status === 'idle' || status === 'locating' || status === 'loading') {
+    return (
+      <div className="flex items-center justify-center rounded-none border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 text-sm font-mono text-slate-500 shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)] uppercase tracking-widest">
+        <Loader2 className="animate-spin mr-3 text-cyan-500" size={18} /> Obteniendo Telemetría...
+      </div>
+    );
+  }
+
+  if (status === 'insecure') {
+    return (
+      <div className="rounded-none border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]">
+        <p className="text-xs font-mono text-slate-600 dark:text-slate-400">
+          ERR_INSECURE_CTX: El clima necesita HTTPS (o <code className="text-cyan-600 dark:text-cyan-400 font-bold">localhost</code>) para pedir tu ubicación.
+        </p>
+      </div>
+    );
+  }
+
+  if (status === 'denied') {
+    return (
+      <div className="flex flex-col gap-2 rounded-none border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]">
+        <div className="flex items-center justify-between gap-3 border-b border-dashed border-slate-200 dark:border-slate-700 pb-2">
+          <p className="text-xs font-mono font-bold text-red-500 uppercase">Ubicación Bloqueada</p>
+          <button onClick={fetchWeather} className="text-xs font-mono font-bold text-slate-800 dark:text-cyan-400 hover:underline">
+            Reintentar
+          </button>
+        </div>
+        <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 leading-relaxed">
+          INFO: Tocá el candadito 🔒 junto a la URL → Permisos del sitio → Ubicación → Permitir, y después reintentá.
+        </p>
+      </div>
+    );
+  }
+
+  if (status === 'error' || !weather) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-none border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]">
+        <p className="text-xs font-mono font-bold text-red-500 uppercase">Fallo en Telemetría</p>
+        <button onClick={fetchWeather} className="text-xs font-mono font-bold text-slate-800 dark:text-cyan-400 hover:underline">
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-4 rounded-none border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)] relative overflow-hidden">
+      <div className="absolute top-0 right-0 bg-slate-100 dark:bg-slate-800 px-2 py-1 border-b-2 border-l-2 border-slate-300 dark:border-slate-700 text-[9px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">
+        Sys.Weather
+      </div>
+      <span className="text-4xl ml-2 z-10">{weather.emoji}</span>
+      <div className="flex flex-1 flex-col z-10 pt-2">
+        <div className="flex items-baseline gap-2">
+          <span className="text-3xl font-mono font-bold text-slate-900 dark:text-cyan-400 tracking-tighter tabular-nums">{weather.temperature}°</span>
+          <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 uppercase truncate">{weather.label}</span>
+        </div>
+        <p className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wide">
+          Sens {weather.apparentTemperature}° · Hum {weather.humidity}% · Vnt {weather.windSpeed} km/h
+        </p>
+      </div>
+    </div>
+  );
+}
+// --- ANOTADOR REGRESIVO MULTIJUGADOR ---
+const COLOR_PALETTE = [
+  'bg-red-600', 'bg-blue-600', 'bg-emerald-600', 'bg-amber-500',
+  'bg-violet-600', 'bg-cyan-600', 'bg-pink-600', 'bg-orange-600'
+];
+
+const FONT_PALETTE = [
+  'Impact, Charcoal, sans-serif',
+  '"Courier New", Courier, monospace',
+  'Georgia, serif',
+  '"Trebuchet MS", Helvetica, sans-serif',
+  '"Arial Black", Gadget, sans-serif',
+  '"Comic Sans MS", cursive, sans-serif',
+  '"Palatino Linotype", "Book Antiqua", Palatino, serif',
+  '"Lucida Console", Monaco, monospace'
+];
+
+function AnotadorRegresivo({ onNavigate }) {
+  const [gameState, setGameState] = useState('setup'); // 'setup' | 'playing'
+  const [config, setConfig] = useState({ playerCount: 2, startScore: 20 });
+  const [players, setPlayers] = useState([]);
+
+  // Iniciar la partida con la configuración actual
+  const startGame = () => {
+    const shuffledColors = [...COLOR_PALETTE].sort(() => 0.5 - Math.random());
+    const shuffledFonts = [...FONT_PALETTE].sort(() => 0.5 - Math.random());
+    
+    const newPlayers = Array.from({ length: config.playerCount }).map((_, i) => ({
+      id: `p${i + 1}`,
+      score: config.startScore,
+      color: shuffledColors[i % shuffledColors.length],
+      font: shuffledFonts[i % shuffledFonts.length],
+      // Si son 2 jugadores, invertimos el primero para jugar cara a cara
+      flipped: config.playerCount === 2 && i === 0 
+    }));
+    setPlayers(newPlayers);
+    setGameState('playing');
+  };
+
+  const updateScore = (id, amount) => {
+    setPlayers(prev => prev.map(p => p.id === id ? { ...p, score: p.score + amount } : p));
+  };
+
+  const resetAll = () => {
+    setPlayers(prev => prev.map(p => ({ ...p, score: config.startScore })));
+  };
+
+  const backToSetup = () => {
+    setGameState('setup');
+  };
+
+  if (gameState === 'setup') {
+    return (
+      <div className="h-full w-full flex flex-col bg-slate-100 dark:bg-slate-950 font-sans animate-[fadeIn_0.3s_ease-out] transition-colors duration-300">
+        <header className="pt-10 pb-4 px-5 bg-slate-200 dark:bg-slate-900 border-b-2 border-slate-300 dark:border-slate-800 flex items-center gap-3 transition-colors z-10">
+          <button onClick={() => onNavigate('anotadores_hub')} className="p-2 -ml-2 rounded-none bg-slate-300/50 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-cyan-400 border border-slate-400 dark:border-cyan-900/50 transition-colors">
+            <ChevronLeft size={20} />
+          </button>
+          <h2 className="text-sm font-mono font-bold text-slate-800 dark:text-cyan-400 uppercase tracking-widest flex items-center gap-2">
+            <Timer size={16} /> Regresivo
+          </h2>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-4 flex flex-col items-center justify-center">
+          <div className="w-full max-w-md bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 shadow-[4px_4px_0px_rgba(148,163,184,0.5)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)] rounded-none">
+            <header className="bg-slate-200 dark:bg-slate-800 p-3 border-b-2 border-slate-300 dark:border-slate-700 flex items-center gap-2">
+              <div className="w-2 h-2 bg-slate-400 dark:bg-orange-500"></div>
+              <h1 className="text-sm font-mono font-bold uppercase tracking-widest text-slate-800 dark:text-orange-400">SYS.INIT // REGRESIVO</h1>
+            </header>
+
+            <div className="p-6 flex flex-col gap-6">
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Puntaje Inicial (START_SCORE)</label>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  value={config.startScore}
+                  onChange={(e) => setConfig({ ...config, startScore: parseInt(e.target.value) || 0 })}
+                  className="rounded-none border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-3 text-slate-900 dark:text-white font-mono font-bold focus:outline-none focus:border-orange-500 transition-colors"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Cantidad de Jugadores (MAX: 4)</label>
+                <div className="flex items-center gap-4">
+                  <button 
+                    onClick={() => setConfig(prev => ({ ...prev, playerCount: Math.max(1, prev.playerCount - 1) }))}
+                    className="w-12 h-12 flex justify-center items-center rounded-none border-2 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    <Minus size={20} />
+                  </button>
+                  <div className="flex-1 text-center font-mono font-black text-3xl text-slate-800 dark:text-orange-400">
+                    {config.playerCount}
+                  </div>
+                  <button 
+                    onClick={() => setConfig(prev => ({ ...prev, playerCount: Math.min(4, prev.playerCount + 1) }))}
+                    className="w-12 h-12 flex justify-center items-center rounded-none border-2 border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    <Plus size={20} />
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={startGame}
+                disabled={config.startScore <= 0 || config.playerCount < 1}
+                className="mt-4 rounded-none border-2 border-transparent bg-slate-800 dark:bg-orange-600 py-4 font-mono font-bold uppercase tracking-wider text-white disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 dark:hover:bg-orange-500 active:translate-y-[2px] transition-all"
+              >
+                Desplegar Entorno
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // VISTA 'PLAYING'
+  return (
+    <div className="h-full w-full flex flex-col bg-slate-950 font-sans relative overflow-hidden animate-[fadeIn_0.3s_ease-out]">
+      
+      {/* Controles Flotantes Superiores - Centro */}
+      <div className="absolute top-0 left-0 right-0 z-50 flex justify-center p-4 pointer-events-none">
+        <div className="flex gap-2 pointer-events-auto bg-black/60 backdrop-blur-md p-1 border-2 border-white/10 shadow-xl">
+          <button onClick={backToSetup} className="p-3 text-white hover:bg-white/20 transition-colors" title="Volver a Configuración">
+            <X size={20} />
+          </button>
+          <button onClick={resetAll} className="p-3 text-white hover:bg-white/20 transition-colors" title="Reiniciar Puntajes">
+            <RotateCcw size={20} />
+          </button>
+        </div>
+      </div>
+
+      {/* Contenedor Flex que divide la pantalla en bloques iguales */}
+      <div className="flex-1 flex flex-col w-full h-full">
+        {players.map((p) => (
+          <div 
+            key={p.id} 
+            // Todo el bloque es clickeable para restar 1
+            onClick={() => updateScore(p.id, -1)}
+            className={`flex-1 w-full relative flex flex-col items-center justify-center border-b-4 border-slate-950 last:border-b-0 ${p.color} transition-all duration-300 cursor-pointer active:brightness-90 select-none touch-manipulation`}
+            style={{ transform: p.flipped ? 'rotate(180deg)' : 'none' }}
+          >
+            {/* Score Principal con tipografía dinámica */}
+            <div 
+              className="text-[25vw] md:text-9xl text-white drop-shadow-[4px_4px_0px_rgba(0,0,0,0.5)] tracking-tighter tabular-nums leading-none pointer-events-none font-black"
+              style={{ fontFamily: p.font }}
+            >
+              {p.score}
+            </div>
+
+            {/* Instrucción visual muy sutil */}
+            <div className="absolute top-4 left-4 text-white/30 font-mono text-[10px] uppercase font-bold pointer-events-none">
+              TAP TO -1
+            </div>
+
+            {/* Botón de Sumar (+1) aislado del clic general usando stopPropagation */}
+            <button 
+              onClick={(e) => { 
+                e.stopPropagation(); // Evita que se dispare el onClick del contenedor (-1)
+                updateScore(p.id, 1); 
+              }} 
+              className="absolute bottom-6 right-6 w-16 h-16 bg-black/30 backdrop-blur-sm text-white flex items-center justify-center border-2 border-white/20 font-mono font-bold shadow-[4px_4px_0px_rgba(0,0,0,0.5)] active:translate-y-[2px] active:shadow-none transition-all z-10"
+            >
+              <Plus size={32} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
