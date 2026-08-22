@@ -3,6 +3,11 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
+# El "postinstall" (prisma generate) corre DURANTE npm ci, y necesita el
+# schema + la config ya presentes en ese momento — por eso se copian antes,
+# no junto con el resto del código.
+COPY prisma.config.ts ./
+COPY prisma ./prisma
 RUN npm ci
 
 COPY . .
