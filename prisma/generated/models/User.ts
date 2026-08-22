@@ -195,6 +195,7 @@ export type UserWhereInput = {
   roles?: Prisma.RoleListRelationFilter
   permissions?: Prisma.PermissionListRelationFilter
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountListRelationFilter
+  quickNote?: Prisma.XOR<Prisma.QuickNoteNullableScalarRelationFilter, Prisma.QuickNoteWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -209,6 +210,7 @@ export type UserOrderByWithRelationInput = {
   roles?: Prisma.RoleOrderByRelationAggregateInput
   permissions?: Prisma.PermissionOrderByRelationAggregateInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountOrderByRelationAggregateInput
+  quickNote?: Prisma.QuickNoteOrderByWithRelationInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -227,6 +229,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   roles?: Prisma.RoleListRelationFilter
   permissions?: Prisma.PermissionListRelationFilter
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountListRelationFilter
+  quickNote?: Prisma.XOR<Prisma.QuickNoteNullableScalarRelationFilter, Prisma.QuickNoteWhereInput> | null
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -265,6 +268,7 @@ export type UserCreateInput = {
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -279,6 +283,7 @@ export type UserUncheckedCreateInput = {
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -293,6 +298,7 @@ export type UserUpdateInput = {
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -307,6 +313,7 @@ export type UserUncheckedUpdateInput = {
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -514,6 +521,20 @@ export type UserUncheckedUpdateManyWithoutPermissionsNestedInput = {
   deleteMany?: Prisma.UserScalarWhereInput | Prisma.UserScalarWhereInput[]
 }
 
+export type UserCreateNestedOneWithoutQuickNoteInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuickNoteInput, Prisma.UserUncheckedCreateWithoutQuickNoteInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuickNoteInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutQuickNoteNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQuickNoteInput, Prisma.UserUncheckedCreateWithoutQuickNoteInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQuickNoteInput
+  upsert?: Prisma.UserUpsertWithoutQuickNoteInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutQuickNoteInput, Prisma.UserUpdateWithoutQuickNoteInput>, Prisma.UserUncheckedUpdateWithoutQuickNoteInput>
+}
+
 export type UserCreateWithoutAccountsInput = {
   id?: string
   name?: string | null
@@ -525,6 +546,7 @@ export type UserCreateWithoutAccountsInput = {
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -538,6 +560,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -567,6 +590,7 @@ export type UserUpdateWithoutAccountsInput = {
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -580,6 +604,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -593,6 +618,7 @@ export type UserCreateWithoutSessionsInput = {
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -606,6 +632,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -635,6 +662,7 @@ export type UserUpdateWithoutSessionsInput = {
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -648,6 +676,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConnectedGoogleAccountsInput = {
@@ -661,6 +690,7 @@ export type UserCreateWithoutConnectedGoogleAccountsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionCreateNestedManyWithoutUsersInput
+  quickNote?: Prisma.QuickNoteCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConnectedGoogleAccountsInput = {
@@ -674,6 +704,7 @@ export type UserUncheckedCreateWithoutConnectedGoogleAccountsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutUsersInput
+  quickNote?: Prisma.QuickNoteUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConnectedGoogleAccountsInput = {
@@ -703,6 +734,7 @@ export type UserUpdateWithoutConnectedGoogleAccountsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUpdateManyWithoutUsersNestedInput
+  quickNote?: Prisma.QuickNoteUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConnectedGoogleAccountsInput = {
@@ -716,6 +748,7 @@ export type UserUncheckedUpdateWithoutConnectedGoogleAccountsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutUsersNestedInput
+  quickNote?: Prisma.QuickNoteUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRolesInput = {
@@ -729,6 +762,7 @@ export type UserCreateWithoutRolesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   permissions?: Prisma.PermissionCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRolesInput = {
@@ -742,6 +776,7 @@ export type UserUncheckedCreateWithoutRolesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRolesInput = {
@@ -788,6 +823,7 @@ export type UserCreateWithoutPermissionsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPermissionsInput = {
@@ -801,6 +837,7 @@ export type UserUncheckedCreateWithoutPermissionsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedCreateNestedManyWithoutUserInput
+  quickNote?: Prisma.QuickNoteUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPermissionsInput = {
@@ -824,6 +861,78 @@ export type UserUpdateManyWithWhereWithoutPermissionsInput = {
   data: Prisma.XOR<Prisma.UserUpdateManyMutationInput, Prisma.UserUncheckedUpdateManyWithoutPermissionsInput>
 }
 
+export type UserCreateWithoutQuickNoteInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  roles?: Prisma.RoleCreateNestedManyWithoutUsersInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutUsersInput
+  connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutQuickNoteInput = {
+  id?: string
+  name?: string | null
+  email?: string | null
+  emailVerified?: Date | string | null
+  image?: string | null
+  password?: string | null
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutUsersInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutUsersInput
+  connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutQuickNoteInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuickNoteInput, Prisma.UserUncheckedCreateWithoutQuickNoteInput>
+}
+
+export type UserUpsertWithoutQuickNoteInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutQuickNoteInput, Prisma.UserUncheckedUpdateWithoutQuickNoteInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutQuickNoteInput, Prisma.UserUncheckedCreateWithoutQuickNoteInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutQuickNoteInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutQuickNoteInput, Prisma.UserUncheckedUpdateWithoutQuickNoteInput>
+}
+
+export type UserUpdateWithoutQuickNoteInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutUsersNestedInput
+  connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutQuickNoteInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutUsersNestedInput
+  connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserUpdateWithoutRolesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -835,6 +944,7 @@ export type UserUpdateWithoutRolesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   permissions?: Prisma.PermissionUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRolesInput = {
@@ -848,6 +958,7 @@ export type UserUncheckedUpdateWithoutRolesInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   permissions?: Prisma.PermissionUncheckedUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRolesInput = {
@@ -870,6 +981,7 @@ export type UserUpdateWithoutPermissionsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   roles?: Prisma.RoleUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPermissionsInput = {
@@ -883,6 +995,7 @@ export type UserUncheckedUpdateWithoutPermissionsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   roles?: Prisma.RoleUncheckedUpdateManyWithoutUsersNestedInput
   connectedGoogleAccounts?: Prisma.ConnectedGoogleAccountUncheckedUpdateManyWithoutUserNestedInput
+  quickNote?: Prisma.QuickNoteUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutPermissionsInput = {
@@ -973,6 +1086,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   permissions?: boolean | Prisma.User$permissionsArgs<ExtArgs>
   connectedGoogleAccounts?: boolean | Prisma.User$connectedGoogleAccountsArgs<ExtArgs>
+  quickNote?: boolean | Prisma.User$quickNoteArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -994,6 +1108,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   roles?: boolean | Prisma.User$rolesArgs<ExtArgs>
   permissions?: boolean | Prisma.User$permissionsArgs<ExtArgs>
   connectedGoogleAccounts?: boolean | Prisma.User$connectedGoogleAccountsArgs<ExtArgs>
+  quickNote?: boolean | Prisma.User$quickNoteArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1005,6 +1120,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     roles: Prisma.$RolePayload<ExtArgs>[]
     permissions: Prisma.$PermissionPayload<ExtArgs>[]
     connectedGoogleAccounts: Prisma.$ConnectedGoogleAccountPayload<ExtArgs>[]
+    quickNote: Prisma.$QuickNotePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1358,6 +1474,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   roles<T extends Prisma.User$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   permissions<T extends Prisma.User$permissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$permissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PermissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   connectedGoogleAccounts<T extends Prisma.User$connectedGoogleAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$connectedGoogleAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConnectedGoogleAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  quickNote<T extends Prisma.User$quickNoteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$quickNoteArgs<ExtArgs>>): Prisma.Prisma__QuickNoteClient<runtime.Types.Result.GetResult<Prisma.$QuickNotePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1858,6 +1975,25 @@ export type User$connectedGoogleAccountsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.ConnectedGoogleAccountScalarFieldEnum | Prisma.ConnectedGoogleAccountScalarFieldEnum[]
+}
+
+/**
+ * User.quickNote
+ */
+export type User$quickNoteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuickNote
+   */
+  select?: Prisma.QuickNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuickNote
+   */
+  omit?: Prisma.QuickNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuickNoteInclude<ExtArgs> | null
+  where?: Prisma.QuickNoteWhereInput
 }
 
 /**

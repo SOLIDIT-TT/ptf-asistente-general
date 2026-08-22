@@ -71,3 +71,8 @@ export type Role = Prisma.RoleModel
  * 
  */
 export type Permission = Prisma.PermissionModel
+/**
+ * Model QuickNote
+ * 
+ */
+export type QuickNote = Prisma.QuickNoteModel

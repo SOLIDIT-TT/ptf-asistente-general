@@ -402,7 +402,8 @@ export const ModelName = {
   Session: 'Session',
   ConnectedGoogleAccount: 'ConnectedGoogleAccount',
   Role: 'Role',
-  Permission: 'Permission'
+  Permission: 'Permission',
+  QuickNote: 'QuickNote'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "connectedGoogleAccount" | "role" | "permission"
+    modelProps: "user" | "account" | "session" | "connectedGoogleAccount" | "role" | "permission" | "quickNote"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -818,6 +819,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    QuickNote: {
+      payload: Prisma.$QuickNotePayload<ExtArgs>
+      fields: Prisma.QuickNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuickNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuickNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload>
+        }
+        findFirst: {
+          args: Prisma.QuickNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuickNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload>
+        }
+        findMany: {
+          args: Prisma.QuickNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload>[]
+        }
+        create: {
+          args: Prisma.QuickNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload>
+        }
+        createMany: {
+          args: Prisma.QuickNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.QuickNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload>
+        }
+        update: {
+          args: Prisma.QuickNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.QuickNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuickNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.QuickNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuickNotePayload>
+        }
+        aggregate: {
+          args: Prisma.QuickNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuickNote>
+        }
+        groupBy: {
+          args: Prisma.QuickNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuickNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuickNoteCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -930,6 +997,16 @@ export const PermissionScalarFieldEnum = {
 export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
 
 
+export const QuickNoteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  content: 'content',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuickNoteScalarFieldEnum = (typeof QuickNoteScalarFieldEnum)[keyof typeof QuickNoteScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1012,6 +1089,15 @@ export const PermissionOrderByRelevanceFieldEnum = {
 } as const
 
 export type PermissionOrderByRelevanceFieldEnum = (typeof PermissionOrderByRelevanceFieldEnum)[keyof typeof PermissionOrderByRelevanceFieldEnum]
+
+
+export const QuickNoteOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  content: 'content'
+} as const
+
+export type QuickNoteOrderByRelevanceFieldEnum = (typeof QuickNoteOrderByRelevanceFieldEnum)[keyof typeof QuickNoteOrderByRelevanceFieldEnum]
 
 
 
@@ -1204,6 +1290,7 @@ export type GlobalOmitConfig = {
   connectedGoogleAccount?: Prisma.ConnectedGoogleAccountOmit
   role?: Prisma.RoleOmit
   permission?: Prisma.PermissionOmit
+  quickNote?: Prisma.QuickNoteOmit
 }
 
 /* Types for Logging */

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { RotateCcw, ChevronLeft } from 'lucide-react';
 import { useTrucoStore, TRUCO_WIN_SCORE } from '@/store/trucoStore';
 
 type Team = 'nosotros' | 'ellos';
@@ -13,37 +15,23 @@ const TEAM_LABEL: Record<Team, string> = {
 const GROUP_SIZE = 5;
 const STAGE_SIZE = 15; // "primera" y "buenas" son mitades de 15
 const GROUPS_PER_STAGE = STAGE_SIZE / GROUP_SIZE; // 3 cuadraditos por mitad
-const TONE_CLASSES: Record<Tone, { active: string; idle: string }> = {
-  green: { active: 'stroke-green-500', idle: 'stroke-green-500/15' },
-  red: { active: 'stroke-red-500', idle: 'stroke-red-500/15' },
-};
-/**
- * Un "cuadradito" de palitos: 4 lados del cuadrado (1 palito por lado)
- * y la diagonal como 5to palito cruzando, al estilo tanteador de truco.
- */
+
 function TallyGroup({ count, tone }: { count: number; tone: Tone }) {
-  const { active, idle } = TONE_CLASSES[tone];
+  const active = tone === 'green' ? 'stroke-green-700 dark:stroke-green-500' : 'stroke-red-700 dark:stroke-red-500';
+  const idle = 'stroke-black/10 dark:stroke-white/10';
 
   return (
-    <svg viewBox="0 0 30 30" className="h-28 w-28 shrink-0 sm:h-30 sm:w-30">
-      <line x1="5" y1="5" x2="5" y2="25" strokeWidth="2.5" className={count >= 1 ? active : idle} />
-      <line x1="5" y1="5" x2="25" y2="5" strokeWidth="2.5" className={count >= 2 ? active : idle} />
-      <line x1="25" y1="5" x2="25" y2="25" strokeWidth="2.5" className={count >= 3 ? active : idle} />
-      <line x1="5" y1="25" x2="25" y2="25" strokeWidth="2.5" className={count >= 4 ? active : idle} />
-      <line x1="5" y1="5" x2="25" y2="25" strokeWidth="2.5" className={count >= 5 ? active : 'stroke-transparent'} />
+    <svg viewBox="0 0 30 30" className="h-24 w-24 shrink-0 drop-shadow-sm sm:h-28 sm:w-28">
+      <line x1="4" y1="4" x2="6" y2="26" strokeWidth="2.5" strokeLinecap="round" className={count >= 1 ? active : idle} />
+      <line x1="4" y1="5" x2="26" y2="4" strokeWidth="2.5" strokeLinecap="round" className={count >= 2 ? active : idle} />
+      <line x1="25" y1="6" x2="24" y2="25" strokeWidth="2.5" strokeLinecap="round" className={count >= 3 ? active : idle} />
+      <line x1="4" y1="24" x2="25" y2="26" strokeWidth="2.5" strokeLinecap="round" className={count >= 4 ? active : idle} />
+      <line x1="3" y1="4" x2="27" y2="27" strokeWidth="2.5" strokeLinecap="round" className={count >= 5 ? active : 'stroke-transparent'} />
     </svg>
   );
 }
 
-function TallyBoard({
-  team,
-  score,
-  onTap,
-}: {
-  team: Team;
-  score: number;
-  onTap: () => void;
-}) {
+function TallyBoard({ team, score, onTap }: { team: Team; score: number; onTap: () => void }) {
   // Al llegar a 15 se pasa de mano ("buenas") y el tanteador visual arranca de nuevo.
   const stage = score < STAGE_SIZE ? 0 : 1;
   const visualScore = score - stage * STAGE_SIZE;
@@ -58,14 +46,14 @@ function TallyBoard({
       type="button"
       onClick={onTap}
       aria-label={`Sumar punto a ${TEAM_LABEL[team]}`}
-      className="flex flex-col items-center gap-1 rounded-xl p-2 transition hover:bg-foreground/5 active:scale-95"
+      className="flex w-full flex-col items-center gap-1 p-2 transition active:scale-95"
     >
-      <span className="text-[11px] font-medium uppercase tracking-wide text-foreground/40">
+      <span className="font-serif text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
         {stage === 1 ? 'Buenas' : 'Primera'}
       </span>
       <div className="flex flex-col gap-2">
         {groups.map((count, i) => (
-          <TallyGroup key={i} count={count} tone = {tone} />
+          <TallyGroup key={i} count={count} tone={tone} />
         ))}
       </div>
     </button>
@@ -82,27 +70,28 @@ function TeamColumn({
   onChange: (delta: 1 | -1) => void;
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center gap-4 rounded-2xl border border-black/10 p-6">
-      <h2 className="text-lg font-semibold uppercase tracking-wide text-foreground/70">
+    <div className="flex flex-1 flex-col items-center border-2 border-[#d4c59a] bg-[#f4ebd0] p-4 shadow-lg dark:border-stone-700 dark:bg-stone-800">
+      <h3 className="mb-2 text-lg font-bold uppercase tracking-widest text-stone-700 dark:text-stone-400">
         {TEAM_LABEL[team]}
-      </h2>
+      </h3>
+      <div className="mb-4 font-sans text-5xl font-black text-stone-800 dark:text-stone-200">{score}</div>
 
-      <span className="text-6xl font-bold tabular-nums">{score}</span>
+      <div className="flex w-full flex-1 justify-center">
+        <TallyBoard team={team} score={score} onTap={() => onChange(1)} />
+      </div>
 
-      <TallyBoard team={team} score={score} onTap={() => onChange(1)} />
-
-      <div className="flex w-full gap-2">
+      <div className="mt-4 flex w-full gap-2">
         <button
           onClick={() => onChange(-1)}
           disabled={score <= 0}
-          className="flex-1 rounded-lg border border-black/20 py-2 text-xl font-medium disabled:opacity-40"
+          className="flex-1 border-2 border-[#d4c59a] bg-[#e8dcb8] py-3 text-xl font-bold text-stone-800 active:bg-[#d4c59a] disabled:opacity-50 dark:border-stone-600 dark:bg-stone-700 dark:text-stone-300"
           aria-label={`Restar punto a ${TEAM_LABEL[team]}`}
         >
           −
         </button>
         <button
           onClick={() => onChange(1)}
-          className="flex-1 rounded-lg bg-foreground py-2 text-xl font-medium text-background"
+          className="flex-1 border-2 border-stone-950 bg-stone-800 py-3 text-xl font-bold text-amber-50 active:bg-stone-700 dark:border-stone-500 dark:bg-stone-600 dark:text-stone-100"
           aria-label={`Sumar punto a ${TEAM_LABEL[team]}`}
         >
           +
@@ -128,32 +117,31 @@ export default function TrucoBoard() {
   if (!hydrated) return null;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 p-4 sm:gap-6 sm:p-4">
-      {winner && (
-        <div className="rounded-xl bg-foreground p-4 text-center text-background">
-          <p className="text-lg font-bold">¡Ganó {TEAM_LABEL[winner]}! 🎉</p>
-        </div>
-      )}
-
-      <div className="flex gap-4">
-        <TeamColumn
-          team="nosotros"
-          score={nosotros}
-          onChange={(delta) => addPoints('nosotros', delta)}
-        />
-        <TeamColumn
-          team="ellos"
-          score={ellos}
-          onChange={(delta) => addPoints('ellos', delta)}
-        />
+    <div className="flex h-full w-full flex-col bg-amber-50 font-serif transition-colors duration-300 dark:bg-stone-900">
+      <div className="flex items-center justify-between border-b-2 border-[#d4c59a] bg-[#e8dcb8] px-5 py-3 shadow-md dark:border-stone-800 dark:bg-stone-950">
+        <Link href="/anotadores" className="border border-[#d4c59a] bg-[#f4ebd0] p-2 text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300">
+          <ChevronLeft size={20} />
+        </Link>
+        <button
+          onClick={resetTruco}
+          className="flex items-center gap-2 p-2 text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-200"
+        >
+          <RotateCcw size={20} />
+        </button>
       </div>
 
-      <button
-        onClick={resetTruco}
-        className="mx-auto rounded-lg border border-black/20 px-6 py-2 text-sm font-medium"
-      >
-        Reiniciar partida
-      </button>
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        {winner && (
+          <div className="border-2 border-green-950 bg-green-800 p-3 text-center font-bold uppercase tracking-widest text-amber-50 shadow-md">
+            ¡Ganó {TEAM_LABEL[winner]}!
+          </div>
+        )}
+
+        <div className="flex flex-1 gap-4">
+          <TeamColumn team="nosotros" score={nosotros} onChange={(delta) => addPoints('nosotros', delta)} />
+          <TeamColumn team="ellos" score={ellos} onChange={(delta) => addPoints('ellos', delta)} />
+        </div>
+      </div>
     </div>
   );
 }

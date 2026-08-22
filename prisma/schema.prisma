@@ -32,6 +32,8 @@ model User {
   // de Google, o conectar cuentas de Google distintas a la que usás para
   // loguearte.
   connectedGoogleAccounts ConnectedGoogleAccount[]
+
+  quickNote QuickNote?
 }
 
 // Modelos requeridos por NextAuth para OAuth (Google, GitHub, etc.)
@@ -100,4 +102,17 @@ model Permission {
   
   roles       Role[]
   users       User[]   // Relación directa para permisos personalizados
+}
+
+// ------------------------------------------------------
+// 3. NOTA RÁPIDA (portapapeles entre dispositivos)
+// ------------------------------------------------------
+
+model QuickNote {
+  id        String   @id @default(cuid())
+  userId    String   @unique // una sola nota por usuario — se pisa al guardar
+  content   String   @db.Text
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

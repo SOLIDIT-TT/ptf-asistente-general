@@ -56,7 +56,8 @@ export const ModelName = {
   Session: 'Session',
   ConnectedGoogleAccount: 'ConnectedGoogleAccount',
   Role: 'Role',
-  Permission: 'Permission'
+  Permission: 'Permission',
+  QuickNote: 'QuickNote'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -148,6 +149,16 @@ export const PermissionScalarFieldEnum = {
 export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
 
 
+export const QuickNoteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  content: 'content',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QuickNoteScalarFieldEnum = (typeof QuickNoteScalarFieldEnum)[keyof typeof QuickNoteScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -230,4 +241,13 @@ export const PermissionOrderByRelevanceFieldEnum = {
 } as const
 
 export type PermissionOrderByRelevanceFieldEnum = (typeof PermissionOrderByRelevanceFieldEnum)[keyof typeof PermissionOrderByRelevanceFieldEnum]
+
+
+export const QuickNoteOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  content: 'content'
+} as const
+
+export type QuickNoteOrderByRelevanceFieldEnum = (typeof QuickNoteOrderByRelevanceFieldEnum)[keyof typeof QuickNoteOrderByRelevanceFieldEnum]
 

@@ -1,12 +1,21 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { ChevronLeft, RotateCcw } from 'lucide-react';
 import {
   useUniversalUpStore,
   getUniversalUpWinners,
   type RoundEntry,
   type UniversalPlayer,
 } from '@/store/universalUpStore';
+
+// Fondo de "hoja rayada": líneas horizontales cada 2rem + margen rojo a la izquierda
+const PAPER_BG: React.CSSProperties = {
+  backgroundImage:
+    'repeating-linear-gradient(transparent, transparent 2rem, #93c5fd55 2rem, #93c5fd55 calc(2rem + 1px))',
+  backgroundPosition: '0 1.5rem',
+};
 
 function SetupForm({ onSubmit }: { onSubmit: (names: string[], target: number) => void }) {
   const [names, setNames] = useState(['', '']);
@@ -17,10 +26,7 @@ function SetupForm({ onSubmit }: { onSubmit: (names: string[], target: number) =
   };
 
   const addPlayerField = () => setNames((prev) => [...prev, '']);
-
-  const removePlayerField = (index: number) => {
-    setNames((prev) => prev.filter((_, i) => i !== index));
-  };
+  const removePlayerField = (index: number) => setNames((prev) => prev.filter((_, i) => i !== index));
 
   const cleanNames = names.map((n) => n.trim()).filter(Boolean);
   const targetValue = parseInt(target, 10);
@@ -32,61 +38,56 @@ function SetupForm({ onSubmit }: { onSubmit: (names: string[], target: number) =
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <header className="text-center">
-        <h1 className="text-2xl font-bold">Anotador Universal</h1>
-        <p className="text-sm text-foreground/60">Configurá jugadores y puntaje objetivo</p>
+    <div className="flex h-full w-full flex-col bg-[#fdfaf3] font-handwriting text-2xl text-slate-800">
+      <header className="flex flex-shrink-0 items-center gap-3 border-b-2 border-slate-300 bg-white px-5 pb-4 pt-10 font-sans">
+        <Link href="/anotadores" className="rounded-none border border-slate-300 bg-slate-100 p-2 text-slate-700">
+          <ChevronLeft size={20} />
+        </Link>
+        <h1 className="text-sm font-bold uppercase tracking-widest text-slate-800">Anotador Universal</h1>
       </header>
 
-      <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-foreground/70">¿Hasta cuántos puntos se juega?</label>
-        <input
-          type="number"
-          inputMode="numeric"
-          min={1}
-          value={target}
-          onChange={(e) => setTarget(e.target.value)}
-          className="rounded-lg border border-black/20 bg-transparent px-3 py-2"
-        />
-      </div>
+      <div className="flex-1 overflow-y-auto p-6" style={PAPER_BG}>
+        <div className="mb-6 border-b-2 border-slate-400 pb-1">
+          <label className="text-lg text-slate-500">¿Hasta cuántos puntos se juega?</label>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+            className="w-full bg-transparent text-3xl font-bold text-blue-900 outline-none"
+          />
+        </div>
 
-      <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-foreground/70">Jugadores</label>
+        <label className="text-lg text-slate-500">Jugadores</label>
         {names.map((name, i) => (
-          <div key={i} className="flex gap-2">
+          <div key={i} className="mb-2 flex items-center gap-2 border-b border-dashed border-slate-400 pb-1">
             <input
               type="text"
               value={name}
               onChange={(e) => updateName(i, e.target.value)}
               placeholder={`Jugador ${i + 1}`}
-              className="flex-1 rounded-lg border border-black/20 bg-transparent px-3 py-2"
+              className="flex-1 bg-transparent text-2xl text-blue-900 outline-none placeholder:text-slate-400"
             />
             {names.length > 2 && (
-              <button
-                onClick={() => removePlayerField(i)}
-                aria-label={`Quitar jugador ${i + 1}`}
-                className="rounded-lg border border-black/20 px-3 text-lg"
-              >
+              <button onClick={() => removePlayerField(i)} className="font-sans text-lg text-red-500">
                 ×
               </button>
             )}
           </div>
         ))}
+        <button onClick={addPlayerField} className="mt-2 text-lg text-slate-500 underline decoration-dashed">
+          + agregar jugador
+        </button>
+
         <button
-          onClick={addPlayerField}
-          className="rounded-lg border border-dashed border-black/20 py-2 text-sm font-medium text-foreground/60"
+          onClick={handleSubmit}
+          disabled={!canSubmit}
+          className="mt-8 w-full border-2 border-slate-700 bg-transparent py-3 font-sans text-sm font-bold uppercase tracking-wider text-slate-700 disabled:opacity-30"
         >
-          + Agregar jugador
+          Empezar partida
         </button>
       </div>
-
-      <button
-        onClick={handleSubmit}
-        disabled={!canSubmit}
-        className="rounded-lg bg-foreground py-3 font-medium text-background disabled:opacity-40"
-      >
-        Empezar partida
-      </button>
     </div>
   );
 }
@@ -116,28 +117,28 @@ function RoundEntryForm({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-black/10 p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/60">
+    <div className="border-2 border-dashed border-slate-400 p-3">
+      <h2 className="mb-2 font-sans text-[10px] font-bold uppercase tracking-widest text-slate-500">
         Cargar ronda
       </h2>
-
-      {players.map((p) => (
-        <div key={p.id} className="flex items-center justify-between gap-3">
-          <span className="text-sm">{p.name}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            value={values[p.id] ?? ''}
-            onChange={(e) => updateValue(p.id, e.target.value)}
-            placeholder="0"
-            className="w-20 rounded-lg border border-black/20 bg-transparent px-2 py-1 text-center"
-          />
-        </div>
-      ))}
-
+      <div className="flex flex-wrap gap-3">
+        {players.map((p) => (
+          <div key={p.id} className="flex items-center gap-1">
+            <span className="text-xl text-slate-600">{p.name}:</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              value={values[p.id] ?? ''}
+              onChange={(e) => updateValue(p.id, e.target.value)}
+              placeholder="0"
+              className="w-14 border-b-2 border-slate-400 bg-transparent text-center text-xl text-blue-900 outline-none"
+            />
+          </div>
+        ))}
+      </div>
       <button
         onClick={handleConfirm}
-        className="rounded-lg bg-foreground py-2 text-sm font-medium text-background"
+        className="mt-3 w-full border-2 border-slate-700 py-1.5 font-sans text-xs font-bold uppercase tracking-wider text-slate-700"
       >
         Confirmar ronda
       </button>
@@ -145,38 +146,57 @@ function RoundEntryForm({
   );
 }
 
-function HistoryPanel({ rounds, players }: { rounds: RoundEntry[]; players: UniversalPlayer[] }) {
-  if (rounds.length === 0) {
-    return <p className="p-4 text-center text-sm text-foreground/50">Todavía no hay rondas cargadas.</p>;
-  }
-
+// La tabla principal: columnas = jugadores, filas = rondas, como una planilla a mano
+function ScoreTable({
+  players,
+  rounds,
+  totals,
+}: {
+  players: UniversalPlayer[];
+  rounds: RoundEntry[];
+  totals: Record<string, number>;
+}) {
   return (
-    <div className="flex flex-col gap-2 overflow-x-auto rounded-2xl border border-black/10 p-4">
-      <table className="w-full text-sm">
+    <div className="overflow-x-auto border-2 border-slate-700">
+      <table className="w-full min-w-full text-center">
         <thead>
-          <tr>
-            <th className="pb-2 text-left font-medium text-foreground/60">Ronda</th>
+          <tr className="border-b-2 border-slate-700">
+            <th className="w-10 border-r-2 border-slate-700 py-2 font-sans text-[10px] uppercase text-slate-500">
+              #
+            </th>
             {players.map((p) => (
-              <th key={p.id} className="pb-2 text-right font-medium text-foreground/60">
+              <th key={p.id} className="min-w-[4.5rem] border-r border-dashed border-slate-400 py-2 text-2xl last:border-r-0">
                 {p.name}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {[...rounds].reverse().map((round) => (
-            <tr key={round.id} className="border-t border-black/5">
-              <td className="py-1.5 text-foreground/60">#{round.roundNumber}</td>
+          {rounds.map((round) => (
+            <tr key={round.id} className="border-b border-dashed border-slate-400">
+              <td className="border-r-2 border-slate-700 font-sans text-xs text-slate-400">
+                {round.roundNumber}
+              </td>
               {players.map((p) => {
                 const pts = round.pointsByPlayer[p.id] ?? 0;
                 return (
-                  <td key={p.id} className="py-1.5 text-right tabular-nums">
+                  <td key={p.id} className="border-r border-dashed border-slate-400 py-1.5 text-xl text-blue-900 last:border-r-0">
                     {pts > 0 ? `+${pts}` : pts}
                   </td>
                 );
               })}
             </tr>
           ))}
+          <tr className="border-t-2 border-slate-700 bg-slate-100/50">
+            <td className="border-r-2 border-slate-700 py-2 font-sans text-[10px] uppercase text-slate-500">
+              Σ
+            </td>
+            {players.map((p) => (
+              <td key={p.id} className="border-r border-dashed border-slate-400 py-2 text-3xl font-bold text-blue-900 last:border-r-0">
+                {totals[p.id] ?? 0}
+              </td>
+            ))}
+          </tr>
         </tbody>
       </table>
     </div>
@@ -187,77 +207,40 @@ export default function UniversalUpBoard() {
   const state = useUniversalUpStore();
   const { players, rounds, configured, setup, addRound, reset } = state;
   const winners = getUniversalUpWinners(state);
-  const [showHistory, setShowHistory] = useState(false);
 
   if (!configured) {
     return <SetupForm onSubmit={setup} />;
   }
 
+  const totals = Object.fromEntries(players.map((p) => [p.id, p.score]));
+
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Anotador Universal</h1>
-        <button onClick={reset} className="text-sm font-medium text-foreground/60 underline">
-          Nueva partida
+    <div className="flex h-full w-full flex-col bg-[#fdfaf3] font-handwriting text-lg text-slate-800">
+      <header className="flex flex-shrink-0 items-center justify-between border-b-2 border-slate-300 bg-white px-5 pb-4 pt-10 font-sans">
+        <div className="flex items-center gap-3">
+          <Link href="/anotadores" className="rounded-none border border-slate-300 bg-slate-100 p-2 text-slate-700">
+            <ChevronLeft size={20} />
+          </Link>
+          <h1 className="text-sm font-bold uppercase tracking-widest text-slate-800">Anotador Universal</h1>
+        </div>
+        <button onClick={reset} className="text-slate-500 hover:text-slate-800">
+          <RotateCcw size={18} />
         </button>
       </header>
 
-      {winners.length > 0 && (
-        <div className="rounded-xl bg-green-500/10 border border-green-500 p-4 text-center">
-          <p className="font-bold text-green-600">
-            ¡{winners.map((w) => w.name).join(' y ')} llegó{winners.length > 1 ? 'aron' : ''} a {state.target}! 🎉
-          </p>
+      <div className="flex-1 overflow-y-auto p-4" style={PAPER_BG}>
+        <div className="flex flex-col gap-4">
+          {winners.length > 0 && (
+            <div className="border-2 border-green-700 bg-green-50 p-3 text-center text-2xl text-green-800">
+              ¡{winners.map((w) => w.name).join(' y ')} llegó{winners.length > 1 ? 'aron' : ''} a {state.target}! 🎉
+            </div>
+          )}
+
+          <ScoreTable players={players} rounds={rounds} totals={totals} />
+
+          <RoundEntryForm players={players} onConfirm={addRound} />
         </div>
-      )}
-
-      <div className="flex flex-col gap-2">
-        {players.map((p) => (
-          <div key={p.id} className="flex items-center justify-between rounded-2xl border border-black/10 p-4">
-            <span className="font-semibold">{p.name}</span>
-            <span className="text-2xl font-bold tabular-nums">{p.score}</span>
-          </div>
-        ))}
       </div>
-
-      <RoundEntryForm players={players} onConfirm={addRound} />
-
-      <button
-        onClick={() => setShowHistory((v) => !v)}
-        className="rounded-lg border border-black/20 py-2 text-sm font-medium"
-      >
-        {showHistory ? 'Ocultar historial' : `Ver historial (${rounds.length} rondas)`}
-      </button>
-
-      {showHistory && <HistoryPanel rounds={rounds} players={players} />}
-
-      <MidGameAddPlayer onAdd={state.addPlayer} />
-    </div>
-  );
-}
-
-function MidGameAddPlayer({ onAdd }: { onAdd: (name: string) => void }) {
-  const [name, setName] = useState('');
-
-  const handleAdd = () => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    onAdd(trimmed);
-    setName('');
-  };
-
-  return (
-    <div className="flex gap-2">
-      <input
-        type="text"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
-        placeholder="Sumar jugador a la partida"
-        className="flex-1 rounded-lg border border-dashed border-black/20 bg-transparent px-3 py-2 text-sm"
-      />
-      <button onClick={handleAdd} disabled={!name.trim()} className="rounded-lg border border-black/20 px-4 text-sm disabled:opacity-40">
-        Agregar
-      </button>
     </div>
   );
 }

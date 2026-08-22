@@ -1,66 +1,84 @@
 import Link from 'next/link';
+import { ChevronLeft, Gamepad2, Calculator, Timer } from 'lucide-react';
 
 interface GameCard {
   href: string;
   title: string;
   description: string;
-  available: boolean;
+  icon: React.ReactNode;
+  code: string;
 }
 
 const GAMES: GameCard[] = [
   {
     href: '/anotadores/truco',
     title: 'Truco',
-    description: 'Anotador clásico a 30 puntos, por parejas.',
-    available: true,
+    description: 'Estilo rústico a 30 pts',
+    icon: <Gamepad2 size={48} className="text-slate-700 dark:text-cyan-400" />,
+    code: 'MOD_01',
   },
   {
     href: '/anotadores/universalUp',
-    title: 'Anotador Universal',
-    description: 'Suma libre de puntos por ronda, hasta 100.',
-    available: true,
+    title: 'Universal',
+    description: 'Suma libre por ronda',
+    icon: <Calculator size={48} className="text-slate-700 dark:text-cyan-400" />,
+    code: 'MOD_02',
   },
- {
+  {
     href: '/anotadores/universalDown',
-    title: 'Anotador Regresivo',
-    description: 'Definís un puntaje inicial y se va restando.',
-    available: true,
+    title: 'Regresivo',
+    description: 'Múltiples jugadores',
+    icon: <Timer size={48} className="text-slate-700 dark:text-cyan-400" />,
+    code: 'MOD_03',
   },
 ];
 
-export default function JuegosPage() {
+export default function AnotadoresHubPage() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <header className="text-center">
-        <h1 className="text-2xl font-bold">Anotadores</h1>
-        <p className="text-sm text-foreground/60">Elegí un juego para empezar a anotar</p>
+    <div className="flex h-full w-full flex-col bg-slate-50 font-sans transition-colors duration-300 dark:bg-slate-900">
+      <header className="z-10 flex flex-shrink-0 items-center gap-3 border-b-2 border-slate-300 bg-white px-5 pb-4 pt-10 transition-colors dark:border-slate-700 dark:bg-slate-800">
+        <Link
+          href="/"
+          className="rounded-none border border-slate-300 bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200 dark:border-cyan-900 dark:bg-slate-700 dark:text-cyan-400 dark:hover:bg-slate-600"
+        >
+          <ChevronLeft size={20} />
+        </Link>
+        <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-slate-800 dark:text-cyan-400">
+          <Gamepad2 size={16} /> Hub_Anotadores
+        </h2>
       </header>
 
-      <div className="flex flex-col gap-4">
-        {GAMES.map((game) =>
-          game.available ? (
+      <main className="flex flex-1 flex-col justify-center overflow-hidden py-6">
+        <div className="mb-4 flex items-end justify-between px-5">
+          <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-800 transition-colors dark:text-slate-200">
+            &gt; Seleccionar_Módulo
+          </h3>
+          <span className="font-mono text-[10px] uppercase text-slate-500">Deslizar --&gt;</span>
+        </div>
+
+        <div className="flex h-[55vh] min-h-[350px] snap-x snap-mandatory items-center gap-6 overflow-x-auto px-5 pb-8 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {GAMES.map((game) => (
             <Link
               key={game.href}
               href={game.href}
-              className="rounded-2xl border border-black/10 p-5 transition hover:border-black/30"
+              className="group flex h-full w-[75vw] max-w-[280px] shrink-0 snap-center flex-col items-center justify-center gap-6 border-2 border-slate-300 bg-white p-6 text-center shadow-[6px_6px_0px_rgba(148,163,184,0.4)] transition-all active:translate-x-[4px] active:translate-y-[4px] active:shadow-none dark:border-slate-700 dark:bg-slate-900 dark:shadow-[6px_6px_0px_rgba(15,23,42,1)]"
             >
-              <h2 className="text-lg font-semibold">{game.title}</h2>
-              <p className="text-sm text-foreground/60">{game.description}</p>
-            </Link>
-          ) : (
-            <div
-              key={game.href}
-              className="cursor-not-allowed rounded-2xl border border-black/10 p-5 opacity-40"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{game.title}</h2>
-                <span className="text-xs uppercase tracking-wide">Próximamente</span>
+              <div className="mb-2 flex h-24 w-24 items-center justify-center border-2 border-slate-200 bg-slate-100 transition-transform group-hover:scale-110 dark:border-slate-600 dark:bg-slate-800">
+                {game.icon}
               </div>
-              <p className="text-sm text-foreground/60">{game.description}</p>
-            </div>
-          )
-        )}
-      </div>
+              <div>
+                <h3 className="mb-2 text-2xl font-bold uppercase tracking-widest text-slate-800 dark:text-slate-200">
+                  {game.title}
+                </h3>
+                <p className="font-mono text-xs text-slate-500">{game.description}</p>
+              </div>
+              <div className="mt-auto border border-slate-200 bg-slate-100 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:bg-slate-800">
+                {game.code}
+              </div>
+            </Link>
+          ))}
+        </div>
+      </main>
     </div>
   );
 }
