@@ -30,6 +30,11 @@ services:
 
   mysql:
     image: mysql:8.0
+    # Por default, MySQL tarda 8 horas (wait_timeout) en soltar una conexión
+    # que quedó huérfana (ej: un contenedor viejo que se mató sin avisar).
+    # Con muchos rebuilds seguidos, eso se va acumulando hasta pegarle al
+    # límite de max_connections. Bajamos el timeout a 3 minutos.
+    command: --wait_timeout=180 --interactive_timeout=180
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
