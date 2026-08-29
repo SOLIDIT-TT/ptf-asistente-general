@@ -26,17 +26,17 @@ declare global {
   var prismaGlobal: undefined | PrismaClient;
 }
 
-// OJO: esto es lazy a propósito. Next.js importa este módulo durante el
-// build (para "recolectar metadata" de las rutas), sin tener DATABASE_URL
-// disponible todavía — eso pasa recién en runtime, dentro del contenedor.
-// Si armáramos el PrismaClient acá arriba (al importar el módulo), el build
-// explota. Con el Proxy, "new URL(DATABASE_URL)" recién corre la PRIMERA
-// vez que alguien hace prisma.algo(...) de verdad, no al importar el archivo.
+// OJO: acá cacheamos SIEMPRE, sin importar el ambiente — a diferencia del
+// patrón clásico de Prisma (que solo cachea en dev, porque asume que en
+// producción el módulo se importa una sola vez). Como acá getPrisma() se
+// llama en CADA consulta (vía el Proxy de abajo), sin cachear en producción
+// se creaba un PrismaClient nuevo -y un pool de conexiones nuevo- en cada
+// query, sin cerrar nunca los anteriores. Eso era la causa real de los
+// "pool timeout" que veníamos viendo: no era Docker ni MySQL, éramos nosotros
+// agotando las conexiones solos.
 function getPrisma(): PrismaClient {
   if (!globalThis.prismaGlobal) {
-    const client = prismaClientSingleton();
-    if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = client;
-    return client;
+    globalThis.prismaGlobal = prismaClientSingleton();
   }
   return globalThis.prismaGlobal;
 }
