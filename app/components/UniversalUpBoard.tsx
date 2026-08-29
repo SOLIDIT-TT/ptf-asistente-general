@@ -38,15 +38,15 @@ function SetupForm({ onSubmit }: { onSubmit: (names: string[], target: number) =
   };
 
   return (
-    <div className="flex h-full w-full flex-col bg-[#fdfaf3] font-handwriting text-2xl text-slate-800">
-      <header className="flex flex-shrink-0 items-center gap-3 border-b-2 border-slate-300 bg-white px-5 pb-4 pt-10 font-sans">
+    <div className="flex h-full w-full flex-col font-handwriting text-2xl text-slate-800" style={PAPER_BG}>
+      <header className="flex flex-shrink-0 items-center gap-3 border-b-2 border-slate-300 bg-[#fdfaf3]/80 px-5 pb-4 pt-10 font-sans backdrop-blur-sm">
         <Link href="/anotadores" className="rounded-none border border-slate-300 bg-slate-100 p-2 text-slate-700">
           <ChevronLeft size={20} />
         </Link>
         <h1 className="text-sm font-bold uppercase tracking-widest text-slate-800">Anotador Universal</h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-6" style={PAPER_BG}>
+      <div className="flex-1 overflow-y-auto p-6">
         <div className="mb-6 border-b-2 border-slate-400 pb-1">
           <label className="text-lg text-slate-500">¿Hasta cuántos puntos se juega?</label>
           <input
@@ -187,13 +187,15 @@ function ScoreTable({
               })}
             </tr>
           ))}
-          <tr className="border-t-2 border-slate-700 bg-slate-100/50">
+          <tr className="border-t-2 border-slate-700">
             <td className="border-r-2 border-slate-700 py-2 font-sans text-[10px] uppercase text-slate-500">
               Σ
             </td>
             {players.map((p) => (
-              <td key={p.id} className="border-r border-dashed border-slate-400 py-2 text-3xl font-bold text-blue-900 last:border-r-0">
-                {totals[p.id] ?? 0}
+              <td key={p.id} className="border-r border-dashed border-slate-400 py-2 last:border-r-0">
+                <span className="inline-block -rotate-1 rounded-sm bg-yellow-300/70 px-2 py-0.5 text-3xl font-bold text-blue-950 shadow-[0_0_0_2px_rgba(253,224,71,0.4)]">
+                  {totals[p.id] ?? 0}
+                </span>
               </td>
             ))}
           </tr>
@@ -215,8 +217,8 @@ export default function UniversalUpBoard() {
   const totals = Object.fromEntries(players.map((p) => [p.id, p.score]));
 
   return (
-    <div className="flex h-full w-full flex-col bg-[#fdfaf3] font-handwriting text-lg text-slate-800">
-      <header className="flex flex-shrink-0 items-center justify-between border-b-2 border-slate-300 bg-white px-5 pb-4 pt-10 font-sans">
+    <div className="flex h-full w-full flex-col font-handwriting text-lg text-slate-800" style={PAPER_BG}>
+      <header className="flex flex-shrink-0 items-center justify-between border-b-2 border-slate-300 bg-[#fdfaf3]/80 px-5 pb-4 pt-10 font-sans backdrop-blur-sm">
         <div className="flex items-center gap-3">
           <Link href="/anotadores" className="rounded-none border border-slate-300 bg-slate-100 p-2 text-slate-700">
             <ChevronLeft size={20} />
@@ -228,7 +230,7 @@ export default function UniversalUpBoard() {
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4" style={PAPER_BG}>
+      <div className="flex-1 overflow-y-auto p-4">
         <div className="flex flex-col gap-4">
           {winners.length > 0 && (
             <div className="border-2 border-green-700 bg-green-50 p-3 text-center text-2xl text-green-800">

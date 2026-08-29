@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <ThemeInitScript />
       </head>
-      <body className="min-h-full flex flex-col bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+      <body className="flex h-dvh flex-col overflow-hidden bg-slate-50 transition-colors duration-300 dark:bg-slate-900">
         <Providers>{children}</Providers>
       </body>
     </html>

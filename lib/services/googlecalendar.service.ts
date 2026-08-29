@@ -64,7 +64,7 @@ export async function renameConnectedAccount(userId: string, connectedAccountId:
   });
 }
 
-/** Trae los próximos eventos de UNA cuenta conectada puntual. */
+/** Trae los eventos de HOY de UNA cuenta conectada puntual. */
 export async function listUpcomingEvents(
   userId: string,
   connectedAccountId: string,
@@ -77,8 +77,17 @@ export async function listUpcomingEvents(
 
   const accessToken = await getValidAccessToken(userId, connectedAccountId);
 
+  // Acotado al día de hoy: desde ahora mismo hasta las 23:59:59 (no desde
+  // las 00:00, así no mezcla eventos de hoy que ya pasaron con los que
+  // faltan). Usa la hora del propio contenedor — si el servidor no está en
+  // horario de Argentina, este límite se corre en consecuencia.
+  const now = new Date();
+  const endOfDay = new Date(now);
+  endOfDay.setHours(23, 59, 59, 999);
+
   const params = new URLSearchParams({
-    timeMin: new Date().toISOString(),
+    timeMin: now.toISOString(),
+    timeMax: endOfDay.toISOString(),
     maxResults: maxResults.toString(),
     singleEvents: 'true',
     orderBy: 'startTime',

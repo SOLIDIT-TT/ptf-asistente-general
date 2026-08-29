@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { signIn, getProviders } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
-import { HardDrive, User, Lock, Loader2 } from 'lucide-react';
+import { User, Lock, Loader2 } from 'lucide-react';
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -45,7 +45,7 @@ function LoginForm() {
   return (
     <div className="flex w-full max-w-sm flex-col items-center">
       <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-sm border-b-4 border-cyan-500 bg-sky-600 shadow-lg shadow-sky-900/20">
-        <HardDrive className="text-white" size={32} />
+        <img src="/favicon.ico" alt="SOLID IT" className="h-9 w-9" />
       </div>
 
       <h1 className="text-2xl font-bold tracking-wide text-slate-900 transition-colors dark:text-white">

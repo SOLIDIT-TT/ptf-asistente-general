@@ -70,7 +70,7 @@ export default function QuickNoteBoard() {
           <ChevronLeft size={20} />
         </Link>
         <h2 className="font-mono text-sm font-bold uppercase tracking-widest text-slate-800 dark:text-cyan-400">
-          Nota Rápida
+          Portapapeles
         </h2>
       </header>
 

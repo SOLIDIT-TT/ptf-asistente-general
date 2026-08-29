@@ -10,7 +10,7 @@ import LiveClock from './components/LiveClock';
 interface ModuleCard {
   href: string;
   title: string;
-  description: string;
+  description?: string;
   available: boolean;
   icon: React.ReactNode;
 }
@@ -19,14 +19,12 @@ const MODULES: ModuleCard[] = [
   {
     href: '/anotadores',
     title: 'Anotadores',
-    description: 'Truco, universal y regresivo',
     available: true,
     icon: <Gamepad2 size={24} className="text-slate-600 transition-colors dark:text-slate-300" />,
   },
   {
     href: '/notas',
-    title: 'Notas Rápidas',
-    description: 'Pasá texto entre tus dispositivos',
+    title: 'Portapapeles',
     available: true,
     icon: <StickyNote size={24} className="text-slate-600 transition-colors dark:text-slate-300" />,
   },
@@ -41,12 +39,6 @@ const MODULES: ModuleCard[] = [
 
 export default async function HomePage() {
   const session = await auth();
-  const initials = (session?.user?.name || session?.user?.email || '?')
-    .split(' ')
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
 
   return (
     <div className="flex h-full w-full flex-1 flex-col bg-slate-50 font-sans transition-colors duration-300 dark:bg-slate-900">
@@ -54,8 +46,8 @@ export default async function HomePage() {
       <header className="z-10 flex-shrink-0 border-b-2 border-slate-300 bg-white px-5 pb-4 pt-10 transition-colors dark:border-slate-700 dark:bg-slate-800">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded border border-slate-800 bg-slate-900 text-lg font-bold text-white dark:bg-slate-950">
-              {session?.user ? initials : 'SI'}
+            <div className="flex h-10 w-10 items-center justify-center rounded border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-100">
+              <img src="/favicon.ico" alt="SOLID IT" className="h-6 w-6" />
             </div>
             <div>
               <h2 className="text-base font-bold leading-tight text-slate-900 transition-colors dark:text-white">
@@ -136,9 +128,11 @@ export default async function HomePage() {
                       <span className="block truncate text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200">
                         {mod.title}
                       </span>
-                      <span className="block truncate font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400">
-                        {mod.description}
-                      </span>
+                      {mod.description && (
+                        <span className="block truncate font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400">
+                          {mod.description}
+                        </span>
+                      )}
                     </div>
                   </Link>
                 ) : (
