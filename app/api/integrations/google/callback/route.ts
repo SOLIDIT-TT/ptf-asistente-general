@@ -4,6 +4,15 @@ import { requireUserId } from '@/lib/requireAuth';
 import prisma from '@/lib/prisma';
 import { exchangeCodeForTokens, getGoogleUserInfo } from '@/lib/services/googleOAuth.service';
 
+// Igual que en connect/route.ts: no confiamos en req.url para armar el
+// redirect final. Detrás del túnel de Cloudflare, Next.js ve la conexión
+// interna (http://0.0.0.0:3000), no la URL pública real — usamos
+// APP_BASE_URL, que sí es fija y correcta.
+function appUrl(path: string) {
+  const base = process.env.APP_BASE_URL ?? 'http://localhost:3000';
+  return new URL(path, base);
+}
+
 export async function GET(req: NextRequest) {
   const userId = await requireUserId();
 
@@ -14,7 +23,7 @@ export async function GET(req: NextRequest) {
   cookieStore.delete('google_connect_state');
 
   if (!code || !state || !expectedState || state !== expectedState) {
-    return NextResponse.redirect(new URL('/?googleConnect=error', req.url));
+    return NextResponse.redirect(appUrl('/?googleConnect=error'));
   }
 
   try {
@@ -23,7 +32,7 @@ export async function GET(req: NextRequest) {
       // Pasa si el usuario ya había dado consentimiento antes y Google no
       // reemitió el refresh_token (no debería pasar con prompt=consent, pero
       // por las dudas avisamos en vez de guardar una conexión rota).
-      return NextResponse.redirect(new URL('/?googleConnect=no-refresh-token', req.url));
+      return NextResponse.redirect(appUrl('/?googleConnect=no-refresh-token'));
     }
 
     const profile = await getGoogleUserInfo(tokens.access_token);
@@ -47,8 +56,8 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    return NextResponse.redirect(new URL('/?googleConnect=success', req.url));
+    return NextResponse.redirect(appUrl('/?googleConnect=success'));
   } catch {
-    return NextResponse.redirect(new URL('/?googleConnect=error', req.url));
+    return NextResponse.redirect(appUrl('/?googleConnect=error'));
   }
 }
