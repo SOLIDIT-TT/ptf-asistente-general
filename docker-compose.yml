@@ -44,22 +44,17 @@ services:
       retries: 10
     restart: unless-stopped
 
-  caddy:
-    image: caddy:2-alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - caddy_data:/data
-      - caddy_config:/config
+  # Túnel de Cloudflare: entra tráfico sin necesidad de abrir puertos en tu
+  # router ni exponer tu IP. Completá CLOUDFLARE_TUNNEL_TOKEN en el .env
+  # cuando termines de crear el túnel en el dashboard.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel run
     environment:
-      DOMAIN: ${DOMAIN}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
     depends_on:
       - app
     restart: unless-stopped
 
 volumes:
   mysql_data:
-  caddy_data:
-  caddy_config:
