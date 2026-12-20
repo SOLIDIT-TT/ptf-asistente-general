@@ -1,11 +1,18 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Caveat } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Fraunces, Geist_Mono, Caveat } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import { ThemeInitScript } from "./theme-init-script";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Texto general
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+});
+
+// Títulos (serif con carácter: es lo que le da el tono "cuaderno")
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
 });
 
@@ -22,6 +29,27 @@ const caveat = Caveat({
 export const metadata: Metadata = {
   title: "SOLID IT — Sistema de Gestión",
   description: "Asistente general SOLID IT",
+  applicationName: "SOLID IT",
+  // iOS ignora buena parte del manifest: estos metadatos son los que usa
+  // Safari para "Agregar a pantalla de inicio".
+  appleWebApp: {
+    capable: true,
+    title: "SOLID IT",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
+    { media: "(prefers-color-scheme: dark)", color: "#171513" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,12 +57,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${fraunces.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased`}
     >
       <head>
         <ThemeInitScript />
       </head>
-      <body className="flex h-dvh flex-col overflow-hidden bg-slate-50 transition-colors duration-300 dark:bg-slate-900">
+      <body className="flex h-dvh flex-col overflow-hidden bg-paper font-sans text-ink transition-colors duration-300">
         <Providers>{children}</Providers>
       </body>
     </html>

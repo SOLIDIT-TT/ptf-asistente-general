@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CalendarDays, Clock } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   listConnectedAccountsAction,
   listAllUpcomingEventsAction,
@@ -25,9 +25,13 @@ interface CalendarEvent {
   connectedAccountId: string;
 }
 
-const CARD =
-  'flex flex-col h-full rounded-none border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-[4px_4px_0px_rgba(148,163,184,0.3)] dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]';
+function formatTime(start: string) {
+  // Los eventos de "todo el día" vienen como fecha sola (2026-12-19), sin hora
+  if (!start.includes('T')) return 'Todo el día';
+  return new Date(start).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+}
 
+/** "Para hoy": los eventos que faltan del día, de todas las cuentas de Google conectadas. */
 export default function CalendarWidget() {
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
@@ -40,14 +44,9 @@ export default function CalendarWidget() {
     try {
       const accs = await listConnectedAccountsAction();
       setAccounts(accs);
-      if (accs.length > 0) {
-        const evs = await listAllUpcomingEventsAction(5);
-        setEvents(evs);
-      } else {
-        setEvents([]);
-      }
+      setEvents(accs.length > 0 ? await listAllUpcomingEventsAction(5) : []);
     } catch {
-      setError('No se pudo cargar el calendario');
+      setError('No se pudo cargar la agenda.');
     } finally {
       setLoading(false);
     }
@@ -72,101 +71,95 @@ export default function CalendarWidget() {
 
     const now = new Date();
     const inOneHour = new Date(now.getTime() + 60 * 60 * 1000);
-
-    await createEventAction(accountId, {
-      summary,
-      start: now.toISOString(),
-      end: inOneHour.toISOString(),
-    });
+    await createEventAction(accountId, { summary, start: now.toISOString(), end: inOneHour.toISOString() });
     load();
   };
 
-  const handleDisconnect = async (accountId: string) => {
-    if (!confirm('¿Desconectar esta cuenta de Google?')) return;
-    await disconnectAccountAction(accountId);
+  const handleDisconnect = async (account: ConnectedAccount) => {
+    if (!confirm(`¿Desconectar ${account.label} de la agenda?`)) return;
+    await disconnectAccountAction(account.id);
     load();
   };
+
+  const note = 'py-3 text-[15px] text-muted';
 
   return (
-    <div className={CARD}>
-      <header className="flex items-center justify-between border-b-2 border-slate-300 bg-slate-100 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
-        <h3 className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-slate-600 dark:text-cyan-400">
-          <CalendarDays size={14} /> AGENDA_GLOBAL
-        </h3>
-        <div className="flex items-center gap-2">
-          {accounts.length > 0 && (
-            <button onClick={handleQuickCreate} className="font-mono text-[10px] font-bold uppercase text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-cyan-400">
-              + Nuevo
-            </button>
-          )}
-          <a
-            href="/api/integrations/google/connect"
-            className="bg-slate-300 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-slate-700 dark:bg-slate-700 dark:text-slate-300"
-          >
-            + Conectar
-          </a>
-        </div>
-      </header>
-
-      <div className="flex flex-col gap-3 p-3">
-        {loading ? (
-          <p className="font-mono text-xs text-slate-500">Cargando…</p>
-        ) : error ? (
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-xs text-red-500">{error}</p>
-            <button onClick={load} className="font-mono text-xs font-bold underline">
-              Reintentar
-            </button>
-          </div>
-        ) : (
-          <>
-            {accounts.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {accounts.map((acc) => (
-                  <span
-                    key={acc.id}
-                    className="flex items-center gap-1.5 border border-slate-200 px-2 py-0.5 font-mono text-[10px] dark:border-slate-700"
-                  >
-                    {acc.label}
-                    <button
-                      onClick={() => handleDisconnect(acc.id)}
-                      aria-label={`Desconectar ${acc.label}`}
-                      className="text-slate-400 hover:text-red-500"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {accounts.length === 0 ? (
-              <p className="font-mono text-xs text-slate-500">Sin cuentas conectadas</p>
-            ) : events.length === 0 ? (
-              <p className="font-mono text-xs text-slate-500">No tenés eventos próximos</p>
-            ) : (
-              events.slice(0, 3).map((event, i) => (
-                <div
-                  key={`${event.connectedAccountId}-${event.id}`}
-                  className={`flex items-start gap-3 border-l-2 pl-2 ${i === 0 ? 'border-cyan-500' : 'border-slate-400 dark:border-slate-600'}`}
-                >
-                  <div className="flex-1">
-                    <a href={event.htmlLink} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-slate-800 hover:underline dark:text-slate-200">
-                      {event.summary}
-                    </a>
-                    <p className="mt-1 flex items-center gap-1 font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                      <Clock size={10} />
-                      {new Date(event.start).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}
-                      {' · '}
-                      {event.accountLabel}
-                    </p>
-                  </div>
-                </div>
-              ))
-            )}
-          </>
+    <section className="card px-[18px] pb-2 pt-4">
+      <div className="flex items-baseline justify-between border-b-[1.5px] border-ink pb-2.5">
+        <h2 className="font-display text-xl font-semibold">Para hoy</h2>
+        {accounts.length > 0 && (
+          <button onClick={handleQuickCreate} className="text-sm font-semibold text-accent underline-offset-2 hover:underline">
+            + Anotar
+          </button>
         )}
       </div>
-    </div>
+
+      {loading ? (
+        <p className={note}>Cargando la agenda…</p>
+      ) : error ? (
+        <p className={note}>
+          {error}{' '}
+          <button onClick={load} className="font-semibold text-accent underline underline-offset-2">
+            Reintentar
+          </button>
+        </p>
+      ) : accounts.length === 0 ? (
+        <div className="flex flex-col items-start gap-3 py-3">
+          <p className="text-[15px] text-muted">Conectá tu cuenta de Google para ver acá los eventos del día.</p>
+          <a
+            href="/api/integrations/google/connect"
+            className="rounded-[4px] bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-strong"
+          >
+            Conectar Google Calendar
+          </a>
+        </div>
+      ) : (
+        <>
+          {events.length === 0 ? (
+            <p className={note}>No te queda nada agendado para hoy.</p>
+          ) : (
+            <ul>
+              {events.map((event) => (
+                <li
+                  key={`${event.connectedAccountId}-${event.id}`}
+                  className="flex items-baseline gap-3.5 border-b border-dashed border-line py-3 last:border-b-0"
+                >
+                  <span className="w-[56px] flex-shrink-0 font-display text-[17px] font-semibold text-accent tabular-nums">
+                    {formatTime(event.start)}
+                  </span>
+                  <a
+                    href={event.htmlLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 flex-1 truncate text-base hover:underline"
+                  >
+                    {event.summary}
+                  </a>
+                  {accounts.length > 1 && <span className="flex-shrink-0 text-xs text-muted">{event.accountLabel}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2 border-t border-line py-3">
+            {accounts.map((acc) => (
+              <span key={acc.id} className="flex items-center gap-1 rounded-full border border-line py-0.5 pl-2.5 pr-1 text-xs text-muted">
+                {acc.label}
+                <button
+                  onClick={() => handleDisconnect(acc)}
+                  aria-label={`Desconectar ${acc.label}`}
+                  className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-accent-soft hover:text-ink"
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+            <a href="/api/integrations/google/connect" className="text-xs font-semibold text-accent hover:underline">
+              + Otra cuenta
+            </a>
+          </div>
+        </>
+      )}
+    </section>
   );
 }

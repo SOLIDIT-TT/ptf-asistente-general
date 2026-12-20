@@ -3,11 +3,30 @@
 import { Suspense, useEffect, useState } from 'react';
 import { signIn, getProviders } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
-import { User, Lock, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+
+/**
+ * callbackUrl viene de la URL, así que cualquiera puede armar un link con lo
+ * que quiera adentro. Solo aceptamos rutas internas: si no, un
+ * "javascript:..." se ejecutaría al loguearte, o un "https://otro-sitio"
+ * te mandaría afuera con cara de que fue la app.
+ * Auth.js a veces la manda absoluta (https://tu-dominio/notas), por eso
+ * también aceptamos URLs del mismo origen y nos quedamos con el path.
+ */
+function safeCallbackUrl(raw: string | null): string {
+  if (!raw) return '/';
+  try {
+    const url = new URL(raw, window.location.origin);
+    if (url.origin !== window.location.origin) return '/';
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return '/';
+  }
+}
 
 function LoginForm() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/';
+  const rawCallbackUrl = searchParams.get('callbackUrl');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,102 +58,93 @@ function LoginForm() {
       return;
     }
 
-    window.location.href = callbackUrl;
+    window.location.href = safeCallbackUrl(rawCallbackUrl);
   };
 
+  const field =
+    'h-12 w-full border-0 border-b-[1.5px] border-ink bg-transparent px-0.5 text-lg text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-b-[2.5px] focus:border-accent';
+
   return (
-    <div className="flex w-full max-w-sm flex-col items-center">
-      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-sm border-b-4 border-cyan-500 bg-sky-600 shadow-lg shadow-sky-900/20">
-        <img src="/favicon.ico" alt="SOLID IT" className="h-9 w-9" />
+    <div className="flex w-full max-w-sm flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">SOLID IT</span>
+        <h1 className="font-display text-[44px] font-semibold leading-[1.02] tracking-tight">
+          Tu cuaderno
+          <br />
+          de todos los días.
+        </h1>
+        <p className="text-base text-muted">Agenda, anotadores y notas en un solo lugar.</p>
       </div>
 
-      <h1 className="text-2xl font-bold tracking-wide text-slate-900 transition-colors dark:text-white">
-        SOLID IT
-      </h1>
-      <p className="mb-10 mt-1 font-mono text-sm uppercase text-slate-500 transition-colors dark:text-slate-400">
-        Sistema de Gestión Móvil
-      </p>
-
-      <form
-        onSubmit={handleCredentialsSubmit}
-        className="w-full space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-xl transition-colors dark:border-slate-700 dark:bg-slate-800"
-      >
-        <div>
-          <label className="mb-1 block font-mono text-xs uppercase text-slate-500 transition-colors dark:text-slate-400">
+      <form onSubmit={handleCredentialsSubmit} className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="email" className="text-sm font-semibold">
             Email
           </label>
-          <div className="relative">
-            <User className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" size={18} />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full rounded border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 transition-all focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-            />
-          </div>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="vos@mail.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            className={field}
+          />
         </div>
-        <div>
-          <label className="mb-1 block font-mono text-xs uppercase text-slate-500 transition-colors dark:text-slate-400">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="password" className="text-sm font-semibold">
             Contraseña
           </label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-2.5 text-slate-400 dark:text-slate-500" size={18} />
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full rounded border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-900 transition-all focus:border-sky-600 focus:outline-none focus:ring-1 focus:ring-sky-600 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
-            />
-          </div>
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            className={field}
+          />
         </div>
 
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={loading}
-          className="mt-4 flex w-full items-center justify-center rounded border-b-2 border-sky-800 bg-sky-600 py-3 text-sm font-medium uppercase tracking-wider text-white transition-colors hover:bg-sky-500 active:translate-y-[2px] active:border-b-0 disabled:opacity-80"
+          className="mt-2 flex h-[54px] items-center justify-center gap-2 rounded-[4px] border-[1.5px] border-ink bg-accent font-display text-[19px] font-semibold text-on-accent shadow-[3px_3px_0_var(--shadow)] transition-all hover:bg-accent-strong active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-70"
         >
           {loading ? (
             <>
-              <Loader2 className="mr-2 animate-spin" size={18} /> Validando…
+              <Loader2 className="animate-spin" size={18} /> Entrando…
             </>
           ) : (
-            'Autenticar'
+            'Entrar'
           )}
         </button>
 
         {googleEnabled && (
-          <>
-            <div className="flex items-center gap-3 pt-1 text-xs text-slate-400 dark:text-slate-500">
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-              O
-              <div className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
-            </div>
-            <button
-              type="button"
-              onClick={() => signIn('google', { callbackUrl })}
-              className="w-full rounded border border-slate-200 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700"
-            >
-              Continuar con Google
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => signIn('google', { callbackUrl: safeCallbackUrl(rawCallbackUrl) })}
+            className="h-[50px] rounded-[4px] border-[1.5px] border-ink bg-surface text-[15px] font-semibold transition-colors hover:bg-accent-soft"
+          >
+            Continuar con Google
+          </button>
         )}
       </form>
-
-      <div className="mt-6 flex items-center justify-center gap-2 font-mono text-xs text-slate-500 transition-colors dark:text-slate-400">
-        <span className="h-2 w-2 rounded-full bg-emerald-500" /> Conexión Segura (TLS)
-      </div>
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="flex h-full w-full flex-1 flex-col items-center justify-center bg-slate-50 px-6 font-sans text-slate-800 transition-colors duration-300 dark:bg-slate-900">
-      <Suspense fallback={<Loader2 className="animate-spin text-slate-400" size={32} />}>
+    <div className="flex h-full w-full flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8">
+      <Suspense fallback={<Loader2 className="animate-spin text-muted" size={32} />}>
         <LoginForm />
       </Suspense>
     </div>

@@ -45,3 +45,4 @@ next-env.d.ts
 # Serwist PWA
 public/sw.js
 public/sw.js.map
+*.patch

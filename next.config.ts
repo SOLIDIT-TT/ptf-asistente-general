@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
  
+// OJO: @serwist/next es un plugin de webpack. Con Turbopack (el default de
+// `next build` desde Next 16) no corre y public/sw.js nunca se genera — por
+// eso el script "build" de package.json usa `next build --webpack`.
+// `next dev` puede seguir con Turbopack: en desarrollo el SW está apagado.
 const withSerwist = withSerwistInit({
   // Dónde escribiremos nuestro código del Service Worker
   swSrc: "app/sw.ts", 
