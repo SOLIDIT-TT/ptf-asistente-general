@@ -1,161 +1,126 @@
 import Link from 'next/link';
-import { auth, signOut } from '@/lib/auth';
-import { Bell, Gamepad2, Calculator, StickyNote } from 'lucide-react';
+import { auth } from '@/lib/auth';
+import { Gamepad2, StickyNote, Calculator, ChevronRight } from 'lucide-react';
 import WeatherWidget from './components/WeatherWidget';
 import CalendarWidget from './components/CalendarWidget';
-import GmailWidget from './components/GmailWidget';
-import ThemeToggle from './components/ThemeToggle';
-import LiveClock from './components/LiveClock';
+import AccountMenu from './components/AccountMenu';
 
 interface ModuleCard {
   href: string;
   title: string;
-  description?: string;
+  description: string;
   available: boolean;
-  icon: React.ReactNode;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
 }
 
 const MODULES: ModuleCard[] = [
-  {
-    href: '/anotadores',
-    title: 'Anotadores',
-    available: true,
-    icon: <Gamepad2 size={24} className="text-slate-600 transition-colors dark:text-slate-300" />,
-  },
-  {
-    href: '/notas',
-    title: 'Portapapeles',
-    available: true,
-    icon: <StickyNote size={24} className="text-slate-600 transition-colors dark:text-slate-300" />,
-  },
-  {
-    href: '/finanzas',
-    title: 'Finanzas',
-    description: 'Control de gastos e ingresos',
-    available: false,
-    icon: <Calculator size={24} className="text-slate-600 transition-colors dark:text-slate-300" />,
-  },
+  { href: '/anotadores', title: 'Anotadores', description: 'Truco, universal y regresivo', available: true, icon: Gamepad2 },
+  { href: '/notas', title: 'Portapapeles', description: 'Pasá texto entre dispositivos', available: true, icon: StickyNote },
+  { href: '/finanzas', title: 'Finanzas', description: 'Próximamente', available: false, icon: Calculator },
 ];
+
+// La app es de uso personal en Argentina: fijamos la zona horaria para que el
+// saludo no dependa de dónde corra el servidor.
+const TZ = 'America/Argentina/Buenos_Aires';
+
+function greetingFor(date: Date) {
+  const hour = Number(new Intl.DateTimeFormat('es-AR', { hour: 'numeric', hourCycle: 'h23', timeZone: TZ }).format(date));
+  if (hour >= 6 && hour < 13) return 'Buen día';
+  if (hour >= 13 && hour < 20) return 'Buenas tardes';
+  return 'Buenas noches';
+}
+
+function dateLine(date: Date) {
+  const weekday = new Intl.DateTimeFormat('es-AR', { weekday: 'long', timeZone: TZ }).format(date);
+  const day = new Intl.DateTimeFormat('es-AR', { day: 'numeric', timeZone: TZ }).format(date);
+  const month = new Intl.DateTimeFormat('es-AR', { month: 'long', timeZone: TZ }).format(date);
+  return `${weekday} ${day} · ${month}`;
+}
 
 export default async function HomePage() {
   const session = await auth();
+  const user = session?.user;
+  const now = new Date();
+  const firstName = user?.name?.split(' ')[0];
+  const [first, ...rest] = MODULES.filter((m) => m.available);
+  const upcoming = MODULES.filter((m) => !m.available);
 
   return (
-    <div className="flex h-full w-full flex-1 flex-col bg-slate-50 font-sans transition-colors duration-300 dark:bg-slate-900">
-      {/* HEADER */}
-      <header className="z-10 flex-shrink-0 border-b-2 border-slate-300 bg-white px-5 pb-4 pt-10 transition-colors dark:border-slate-700 dark:bg-slate-800">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-100">
-              <img src="/favicon.ico" alt="SOLID IT" className="h-6 w-6" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold leading-tight text-slate-900 transition-colors dark:text-white">
-                {session?.user ? session.user.name || session.user.email : 'SOLID IT'}
-              </h2>
-              <LiveClock />
-            </div>
+    <div className="flex h-full w-full flex-1 flex-col overflow-y-auto">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-5 pb-10 pt-[max(3rem,env(safe-area-inset-top))]">
+        {/* ENCABEZADO */}
+        <header className="flex flex-col gap-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">{dateLine(now)}</span>
+            {user ? (
+              <AccountMenu name={user.name} email={user.email} />
+            ) : (
+              <Link href="/login" className="rounded-[4px] border-[1.5px] border-ink px-4 py-2 text-sm font-semibold hover:bg-surface">
+                Iniciar sesión
+              </Link>
+            )}
           </div>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <button className="relative p-2 text-slate-500 transition-colors hover:text-sky-600 dark:text-slate-400 dark:hover:text-sky-400">
-              <Bell size={24} />
-              <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500 dark:border-slate-800" />
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-3">
-          {session?.user ? (
-            <form
-              action={async () => {
-                'use server';
-                await signOut({ redirectTo: '/login' });
-              }}
-            >
-              <button type="submit" className="font-mono text-xs font-bold uppercase text-slate-500 underline dark:text-slate-400">
-                Cerrar sesión
-              </button>
-            </form>
-          ) : (
-            <Link href="/login" className="font-mono text-xs font-bold uppercase text-sky-600 underline dark:text-sky-400">
-              Iniciar sesión
-            </Link>
-          )}
-        </div>
-      </header>
-
-      {/* ÁREA SCROLLABLE */}
-      <main className="flex-1 overflow-y-auto pb-10">
-        <div className="space-y-6 px-5 pt-5">
+          <h1 className="font-display text-[38px] font-semibold leading-[1.05] tracking-tight">
+            {greetingFor(now)}
+            {firstName ? (
+              <>
+                ,<br />
+                {firstName}.
+              </>
+            ) : (
+              '.'
+            )}
+          </h1>
           <WeatherWidget />
+        </header>
 
-          {session?.user && (
-            <div>
-              <div className="mb-2 flex items-end justify-between">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-widest text-slate-800 transition-colors dark:text-slate-200">
-                  &gt; Flujo_De_Trabajo
-                </h3>
-                <span className="font-mono text-[10px] uppercase text-slate-500">Deslizar --&gt;</span>
-              </div>
+        {/* AGENDA */}
+        {user && <CalendarWidget />}
 
-              <div className="-mx-5 flex snap-x snap-mandatory items-stretch gap-4 overflow-x-auto px-5 pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="w-[85vw] shrink-0 snap-center sm:w-[300px]">
-                  <CalendarWidget />
-                </div>
-                <div className="w-[85vw] shrink-0 snap-center sm:w-[300px]">
-                  <GmailWidget />
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div>
-            <h3 className="mb-3 font-mono text-xs font-bold uppercase tracking-widest text-slate-800 transition-colors dark:text-slate-200">
-              &gt; Herramientas
-            </h3>
-            <div className="grid grid-cols-2 gap-3">
-              {MODULES.map((mod) =>
-                mod.available ? (
-                  <Link
-                    key={mod.href}
-                    href={mod.href}
-                    className="flex w-full flex-col items-start gap-2 rounded-none border-2 border-slate-300 bg-white p-4 text-left shadow-[4px_4px_0px_rgba(148,163,184,0.3)] transition-all active:translate-y-[2px] active:shadow-none dark:border-slate-700 dark:bg-slate-900 dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]"
-                  >
-                    <div className="mb-1">{mod.icon}</div>
-                    <div>
-                      <span className="block truncate text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200">
-                        {mod.title}
-                      </span>
-                      {mod.description && (
-                        <span className="block truncate font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400">
-                          {mod.description}
-                        </span>
-                      )}
-                    </div>
-                  </Link>
-                ) : (
-                  <div
-                    key={mod.href}
-                    className="flex w-full cursor-not-allowed flex-col items-start gap-2 rounded-none border-2 border-slate-300 bg-white p-4 text-left opacity-40 dark:border-slate-700 dark:bg-slate-900"
-                  >
-                    <div className="mb-1">{mod.icon}</div>
-                    <div>
-                      <span className="block truncate text-sm font-bold uppercase tracking-wide text-slate-800 dark:text-slate-200">
-                        {mod.title}
-                      </span>
-                      <span className="block truncate font-mono text-[10px] uppercase text-slate-500 dark:text-slate-400">
-                        Próximamente
-                      </span>
-                    </div>
+        {/* HERRAMIENTAS */}
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-xl font-semibold">Herramientas</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[first, ...rest].map((mod, i) => {
+              const Icon = mod.icon;
+              const primary = i === 0;
+              return (
+                <Link
+                  key={mod.href}
+                  href={mod.href}
+                  className={`flex items-center gap-3.5 rounded-[4px] border-[1.5px] px-4 py-3.5 transition-transform active:translate-x-[2px] active:translate-y-[2px] ${
+                    primary
+                      ? 'border-ink bg-accent text-on-accent hover:bg-accent-strong'
+                      : 'border-ink bg-surface text-ink hover:bg-accent-soft'
+                  }`}
+                >
+                  <Icon size={24} className={primary ? '' : 'text-accent'} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="font-display text-lg font-semibold">{mod.title}</span>
+                    <span className={`truncate text-[13px] ${primary ? 'text-on-accent-muted' : 'text-muted'}`}>
+                      {mod.description}
+                    </span>
                   </div>
-                )
-              )}
-            </div>
+                  <ChevronRight size={20} />
+                </Link>
+              );
+            })}
+            {upcoming.map((mod) => {
+              const Icon = mod.icon;
+              return (
+                <div
+                  key={mod.href}
+                  className="flex items-center gap-3.5 rounded-[4px] border-[1.5px] border-dashed border-line px-4 py-3 text-muted"
+                >
+                  <Icon size={22} />
+                  <span className="flex-1 text-[15px] font-semibold">{mod.title}</span>
+                  <span className="text-xs">{mod.description}</span>
+                </div>
+              );
+            })}
           </div>
-        </div>
-      </main>
+        </section>
+      </div>
     </div>
   );
 }

@@ -8,8 +8,8 @@ export default NextAuth(authConfig).auth;
  
 export const config = {
   matcher: [
-    // Corre en todo menos: rutas de Auth.js, assets estáticos, íconos y el service worker
-    '/((?!api/auth|_next/static|_next/image|favicon.ico|manifest.json|sw.js|icons).*)',
+    // Corre en todo menos: rutas de Auth.js, assets estáticos, manifest, íconos y el service worker
+    '/((?!api/auth|_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/).*)',
   ],
 };
  

@@ -1,0 +1,7 @@
+# Solo para desarrollo local: publica MySQL en la PC (solo en 127.0.0.1)
+# para correr `npm run dev` y `npx prisma ...` fuera de Docker.
+# docker compose lo lee automáticamente junto con docker-compose.yml.
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:3306:3306"

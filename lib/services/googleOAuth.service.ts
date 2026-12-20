@@ -2,13 +2,13 @@ const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const USERINFO_URL = 'https://www.googleapis.com/oauth2/v2/userinfo';
 
-// Calendar (lectura y escritura) + Gmail (leer y enviar, no borrar/administrar la cuenta)
+// Calendar (lectura y escritura) + Gmail (solo enviar: no puede leer la
+// bandeja, ni borrar o administrar la cuenta)
 export const GOOGLE_INTEGRATION_SCOPES = [
   'openid',
   'email',
   'profile',
   'https://www.googleapis.com/auth/calendar',
-  'https://www.googleapis.com/auth/gmail.readonly',
   'https://www.googleapis.com/auth/gmail.send',
 ].join(' ');
 

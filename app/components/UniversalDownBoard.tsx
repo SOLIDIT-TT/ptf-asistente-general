@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, RotateCcw, ChevronRight } from 'lucide-react';
+import { ChevronLeft, RotateCcw, ChevronRight, X } from 'lucide-react';
+import PageHeader from './PageHeader';
 import {
   useUniversalDownStore,
   getUniversalDownWinners,
@@ -48,81 +49,72 @@ function SetupForm({ onSubmit }: { onSubmit: (names: string[], initialScore: num
     parseInt(initialScore, 10) > 0;
 
   return (
-    <div className="flex h-full w-full flex-col bg-slate-100 font-sans transition-colors duration-300 dark:bg-slate-950">
-      <header className="z-10 flex flex-shrink-0 items-center gap-3 border-b-2 border-slate-300 bg-slate-200 px-5 pb-4 pt-10 transition-colors dark:border-slate-800 dark:bg-slate-900">
-        <Link href="/anotadores" className="-ml-2 rounded-none border border-slate-400 bg-slate-300/50 p-2 text-slate-700 transition-colors hover:bg-slate-300 dark:border-cyan-900/50 dark:bg-slate-800 dark:text-cyan-400 dark:hover:bg-slate-700">
-          <ChevronLeft size={20} />
-        </Link>
-        <h2 className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-widest text-slate-800 dark:text-cyan-400">
-          Regresivo
-        </h2>
-      </header>
+    <div className="flex h-full w-full flex-col">
+      <PageHeader title="Regresivo" backHref="/anotadores" backLabel="Volver a anotadores" />
 
-      <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto p-4">
-        <div className="w-full max-w-md rounded-none border-2 border-slate-300 bg-white shadow-[4px_4px_0px_rgba(148,163,184,0.5)] dark:border-slate-700 dark:bg-slate-900 dark:shadow-[4px_4px_0px_rgba(15,23,42,1)]">
-          <header className="flex items-center gap-2 border-b-2 border-slate-300 bg-slate-200 p-3 dark:border-slate-700 dark:bg-slate-800">
-            <div className="h-2 w-2 bg-slate-400 dark:bg-orange-500" />
-            <h1 className="font-mono text-sm font-bold uppercase tracking-widest text-slate-800 dark:text-orange-400">
-              SYS.INIT // REGRESIVO
-            </h1>
-          </header>
-
-          <div className="flex flex-col gap-6 p-6">
-            <div className="flex flex-col gap-2">
-              <label className="font-mono text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Puntaje inicial
-              </label>
-              <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                value={initialScore}
-                onChange={(e) => setInitialScore(e.target.value)}
-                className="rounded-none border-2 border-slate-300 bg-slate-50 px-3 py-3 font-mono font-bold text-slate-900 outline-none transition-colors focus:border-orange-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="font-mono text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                Jugadores ({names.length}/8)
-              </label>
-              {names.map((name, i) => (
-                <div key={i} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => updateName(i, e.target.value)}
-                    placeholder={`Jugador ${i + 1}`}
-                    className="flex-1 rounded-none border-2 border-slate-300 bg-white px-3 py-2 font-bold outline-none transition-colors focus:border-orange-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                  />
-                  {names.length > 1 && (
-                    <button
-                      onClick={() => removePlayerField(i)}
-                      className="border-2 border-slate-300 bg-white px-4 font-bold text-red-500 dark:border-slate-700 dark:bg-slate-950"
-                    >
-                      X
-                    </button>
-                  )}
-                </div>
-              ))}
-              {names.length < 8 && (
-                <button
-                  onClick={addPlayerField}
-                  className="mt-1 border-2 border-dashed border-slate-400 p-2 text-xs font-bold uppercase text-slate-500 transition-colors hover:bg-slate-200 dark:border-slate-700 dark:hover:bg-slate-800"
-                >
-                  + Agregar jugador
-                </button>
-              )}
-            </div>
-
-            <button
-              onClick={handleSubmit}
-              disabled={!canSubmit}
-              className="mt-2 flex items-center justify-center gap-2 border-2 border-transparent bg-slate-800 py-4 font-mono font-bold uppercase tracking-wider text-white transition-all hover:bg-slate-700 active:translate-y-[2px] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-orange-600 dark:hover:bg-orange-500"
-            >
-              Empezar partida <ChevronRight size={18} />
-            </button>
+      <div className="flex-1 overflow-y-auto px-5 pb-8 pt-2">
+        <div className="card mx-auto flex w-full max-w-md flex-col gap-6 p-5">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="initial-score" className="text-sm font-semibold">
+              Puntaje inicial
+            </label>
+            <input
+              id="initial-score"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              value={initialScore}
+              onChange={(e) => setInitialScore(e.target.value)}
+              className="h-12 rounded-[4px] border-[1.5px] border-ink bg-paper px-3 font-display text-2xl font-semibold text-ink outline-none transition-colors focus:border-accent"
+            />
           </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold">
+              Jugadores <span className="font-normal text-muted">({names.length}/8)</span>
+            </span>
+            {names.map((name, i) => (
+              <div key={i} className="flex gap-2">
+                <label htmlFor={`player-${i}`} className="sr-only">
+                  Jugador {i + 1}
+                </label>
+                {/* min-w-0: sin esto el input no se achica y empuja el botón fuera de la tarjeta */}
+                <input
+                  id={`player-${i}`}
+                  type="text"
+                  value={name}
+                  onChange={(e) => updateName(i, e.target.value)}
+                  placeholder={`Jugador ${i + 1}`}
+                  className="h-12 min-w-0 flex-1 rounded-[4px] border border-line bg-paper px-3 text-base text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-accent"
+                />
+                {names.length > 1 && (
+                  <button
+                    onClick={() => removePlayerField(i)}
+                    aria-label={`Quitar jugador ${i + 1}`}
+                    className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[4px] border border-line text-muted transition-colors hover:border-red-700 hover:text-red-700 dark:hover:border-red-400 dark:hover:text-red-400"
+                  >
+                    <X size={18} />
+                  </button>
+                )}
+              </div>
+            ))}
+            {names.length < 8 && (
+              <button
+                onClick={addPlayerField}
+                className="mt-1 h-11 rounded-[4px] border-[1.5px] border-dashed border-line text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
+              >
+                + Agregar jugador
+              </button>
+            )}
+          </div>
+
+          <button
+            onClick={handleSubmit}
+            disabled={!canSubmit}
+            className="flex h-[52px] items-center justify-center gap-2 rounded-[4px] border-[1.5px] border-ink bg-accent font-display text-lg font-semibold text-on-accent shadow-[3px_3px_0_var(--shadow)] transition-all hover:bg-accent-strong active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+          >
+            Empezar partida <ChevronRight size={18} />
+          </button>
         </div>
       </div>
     </div>

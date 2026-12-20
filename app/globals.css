@@ -2,25 +2,76 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Paleta "cálido / artesanal" (dirección C, con azul).
+ * Todo lo que es "marco" de la app (inicio, login, portapapeles, hubs) usa
+ * estos tokens: bg-paper, bg-surface, text-ink, text-muted, border-line,
+ * bg-accent, text-on-accent, etc. Los tableros de juego tienen su propio
+ * estilo y no dependen de esto.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f6f1e7;      /* fondo general, papel */
+  --surface: #fffcf5;    /* tarjetas */
+  --ink: #1e2430;        /* texto principal y bordes marcados */
+  --muted: #5e5241;      /* texto secundario (4.5:1 sobre paper y surface) */
+  --line: #bfb3a0;       /* separadores suaves */
+  --accent: #1f4e89;     /* azul */
+  --accent-strong: #173b68;
+  --accent-soft: #dfe7f3;
+  --on-accent: #f6f1e7;
+  --on-accent-muted: #d9e4f2;
+  --warm: #b7791f;       /* toque cálido: ícono del clima */
+  --shadow: #1e2430;     /* sombra dura de las tarjetas */
+}
+
+.dark {
+  --paper: #171513;
+  --surface: #211e1a;
+  --ink: #efe8da;
+  --muted: #b5a994;
+  --line: #4a4238;
+  --accent: #8db3ea;
+  --accent-strong: #b3cdf2;
+  --accent-soft: #1d2a3d;
+  --on-accent: #0f1d33;
+  --on-accent-muted: #1f3352;
+  --warm: #e0a54a;
+  --shadow: #000000;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-on-accent-muted: var(--on-accent-muted);
+  --color-warm: var(--warm);
+  --color-shadow: var(--shadow);
+
+  /* Compatibilidad con lo que ya usaba bg-background / text-foreground */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-fraunces);
   --font-mono: var(--font-geist-mono);
   --font-handwriting: var(--font-caveat);
 }
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+body {
+  background: var(--paper);
+  color: var(--ink);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+/* Tarjeta con borde de tinta y sombra dura: la pieza base del estilo */
+@utility card {
+  background-color: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--shadow);
 }
