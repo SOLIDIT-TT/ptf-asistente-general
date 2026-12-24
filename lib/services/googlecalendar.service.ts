@@ -217,10 +217,24 @@ export async function listUpcomingEventsAllAccounts(userId: string, maxResultsPe
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 }
 
+export interface NewEventData {
+  summary: string;
+  description?: string;
+  location?: string;
+  /**
+   * Día completo: start/end son fechas "AAAA-MM-DD" y end es EXCLUSIVO (el día
+   * siguiente al último), que es como lo pide Google.
+   * Con horario: start/end son ISO 8601 con zona.
+   */
+  allDay?: boolean;
+  start: string;
+  end: string;
+}
+
 export async function createEvent(
   userId: string,
   connectedAccountId: string,
-  data: { summary: string; description?: string; start: string; end: string }
+  data: NewEventData
 ): Promise<CalendarEvent> {
   const account = await prisma.connectedGoogleAccount.findFirst({
     where: { id: connectedAccountId, userId },
@@ -234,9 +248,10 @@ export async function createEvent(
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       summary: data.summary,
-      description: data.description,
-      start: { dateTime: data.start },
-      end: { dateTime: data.end },
+      description: data.description || undefined,
+      location: data.location || undefined,
+      start: data.allDay ? { date: data.start } : { dateTime: data.start },
+      end: data.allDay ? { date: data.end } : { dateTime: data.end },
     }),
   });
   if (!res.ok) throw new Error('CALENDAR_CREATE_FAILED');

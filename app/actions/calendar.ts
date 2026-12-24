@@ -41,12 +41,35 @@ export async function listEventsInRangeAction(timeMin: string, timeMax: string) 
   return calendarService.listEventsInRangeAllAccounts(userId, from.toISOString(), to.toISOString());
 }
 
-export async function createEventAction(
-  connectedAccountId: string,
-  data: { summary: string; description?: string; start: string; end: string }
-) {
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Crea un evento en la cuenta elegida. Valida acá también (no solo en el
+ * formulario), porque una server action se puede llamar directo.
+ */
+export async function createEventAction(connectedAccountId: string, data: calendarService.NewEventData) {
   const userId = await requireUserId();
-  return calendarService.createEvent(userId, connectedAccountId, data);
+
+  const summary = data.summary?.trim();
+  if (!summary) throw new Error('SUMMARY_REQUIRED');
+
+  if (data.allDay) {
+    if (!DATE_ONLY.test(data.start) || !DATE_ONLY.test(data.end)) throw new Error('INVALID_DATE');
+  } else if (Number.isNaN(Date.parse(data.start)) || Number.isNaN(Date.parse(data.end))) {
+    throw new Error('INVALID_DATE');
+  }
+  // Las fechas "AAAA-MM-DD" se comparan bien como texto; las ISO, como fecha
+  const endAfterStart = data.allDay ? data.end > data.start : Date.parse(data.end) > Date.parse(data.start);
+  if (!endAfterStart) throw new Error('END_BEFORE_START');
+
+  return calendarService.createEvent(userId, connectedAccountId, {
+    summary: summary.slice(0, 300),
+    description: data.description?.trim().slice(0, 4000),
+    location: data.location?.trim().slice(0, 300),
+    allDay: !!data.allDay,
+    start: data.start,
+    end: data.end,
+  });
 }
 
 export async function updateEventAction(

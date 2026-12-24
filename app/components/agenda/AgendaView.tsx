@@ -1,7 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ExternalLink, MapPin, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, MapPin, Plus, RefreshCw } from 'lucide-react';
+import { accountColor, type AccountColor } from '@/lib/agendaColors';
+import NewEventDialog from './NewEventDialog';
 import { listConnectedAccountsAction, listEventsInRangeAction } from '@/app/actions/calendar';
 import type { RangeEvent } from '@/lib/services/googlecalendar.service';
 import {
@@ -21,6 +23,7 @@ type View = 'month' | 'week' | 'list';
 interface Account {
   id: string;
   label: string;
+  googleEmail?: string;
 }
 
 interface AgendaEvent extends RangeEvent {
@@ -37,15 +40,6 @@ const VIEWS: { id: View; label: string }[] = [
 const LIST_DAYS = 30;
 const WEEKDAY_INITIALS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
-// Un color por cuenta, en el orden en que se conectaron.
-// Cada uno tiene versión clara y oscura con buen contraste.
-const PALETTE = [
-  { dot: 'bg-accent', bar: 'border-l-accent' },
-  { dot: 'bg-amber-600 dark:bg-amber-400', bar: 'border-l-amber-600 dark:border-l-amber-400' },
-  { dot: 'bg-emerald-700 dark:bg-emerald-400', bar: 'border-l-emerald-700 dark:border-l-emerald-400' },
-  { dot: 'bg-rose-700 dark:bg-rose-400', bar: 'border-l-rose-700 dark:border-l-rose-400' },
-  { dot: 'bg-violet-700 dark:bg-violet-400', bar: 'border-l-violet-700 dark:border-l-violet-400' },
-];
 
 const fmt = (opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('es-AR', opts);
 const timeFmt = fmt({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); // 18:30, no 06:30 p. m.
@@ -108,6 +102,7 @@ export default function AgendaView() {
   const [failed, setFailed] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const requestId = useRef(0);
 
   // Recordamos la última vista elegida en este dispositivo
@@ -159,9 +154,9 @@ export default function AgendaView() {
   }, [rangeStart.getTime(), rangeEnd.getTime()]);
 
   const colorOf = useMemo(() => {
-    const map = new Map<string, (typeof PALETTE)[number]>();
-    (accounts ?? []).forEach((a, i) => map.set(a.id, PALETTE[i % PALETTE.length]));
-    return (id: string) => map.get(id) ?? PALETTE[0];
+    const map = new Map<string, AccountColor>();
+    (accounts ?? []).forEach((a, i) => map.set(a.id, accountColor(i)));
+    return (id: string) => map.get(id) ?? accountColor(0);
   }, [accounts]);
 
   const visible = useMemo(() => events.filter((ev) => !hidden.has(ev.connectedAccountId)), [events, hidden]);
@@ -262,6 +257,15 @@ export default function AgendaView() {
         )}
       </div>
 
+      {/* NUEVO EVENTO: arranca en el día elegido (en Mes) o en hoy */}
+      <button
+        type="button"
+        onClick={() => setCreating(true)}
+        className="flex h-12 items-center justify-center gap-2 rounded-[4px] border-[1.5px] border-ink bg-accent font-semibold text-on-accent shadow-[3px_3px_0_var(--shadow)] transition-all hover:bg-accent-strong active:translate-x-[2px] active:translate-y-[2px] active:shadow-none sm:self-start sm:px-5"
+      >
+        <Plus size={18} /> Nuevo evento
+      </button>
+
       {/* CUENTAS (tocá una para ocultarla o mostrarla) */}
       {accounts && accounts.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -313,11 +317,27 @@ export default function AgendaView() {
       {view === 'list' && (
         <ListView today={today} eventsOn={eventsOn} colorOf={colorOf} loading={loading} />
       )}
+
+      {accounts && accounts.length > 0 && (
+        <NewEventDialog
+          open={creating}
+          onClose={() => setCreating(false)}
+          onCreated={load}
+          accounts={accounts}
+          defaultDate={
+            view === 'month'
+              ? selected
+              : view === 'week' && !isSameDay(startOfWeek(anchor), startOfWeek(today))
+              ? startOfWeek(anchor) // mirando otra semana: arranca en su lunes
+              : today
+          }
+        />
+      )}
     </div>
   );
 }
 
-type ColorOf = (id: string) => (typeof PALETTE)[number];
+type ColorOf = (id: string) => AccountColor;
 type EventsOn = (day: Date) => AgendaEvent[];
 
 // ---------------------------------------------------------------------------

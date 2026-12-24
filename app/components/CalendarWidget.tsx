@@ -7,13 +7,13 @@ import {
   listConnectedAccountsAction,
   listAllUpcomingEventsAction,
   disconnectAccountAction,
-  createEventAction,
 } from '@/app/actions/calendar';
+import NewEventDialog from './agenda/NewEventDialog';
 
 interface ConnectedAccount {
   id: string;
   label: string;
-  googleEmail: string;
+  googleEmail?: string;
 }
 
 interface CalendarEvent {
@@ -38,6 +38,9 @@ export default function CalendarWidget() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  // Fijo mientras el componente vive: el formulario se arma con este día
+  const [today] = useState(() => new Date());
 
   const load = async () => {
     setLoading(true);
@@ -57,25 +60,6 @@ export default function CalendarWidget() {
     load();
   }, []);
 
-  const handleQuickCreate = async () => {
-    if (accounts.length === 0) return;
-    const summary = prompt('Título del evento:');
-    if (!summary) return;
-
-    let accountId = accounts[0].id;
-    if (accounts.length > 1) {
-      const labels = accounts.map((a, i) => `${i + 1}. ${a.label}`).join('\n');
-      const choice = prompt(`¿En qué cuenta creamos el evento?\n${labels}`);
-      const idx = parseInt(choice ?? '1', 10) - 1;
-      accountId = accounts[idx]?.id ?? accounts[0].id;
-    }
-
-    const now = new Date();
-    const inOneHour = new Date(now.getTime() + 60 * 60 * 1000);
-    await createEventAction(accountId, { summary, start: now.toISOString(), end: inOneHour.toISOString() });
-    load();
-  };
-
   const handleDisconnect = async (account: ConnectedAccount) => {
     if (!confirm(`¿Desconectar ${account.label} de la agenda?`)) return;
     await disconnectAccountAction(account.id);
@@ -89,7 +73,7 @@ export default function CalendarWidget() {
       <div className="flex items-baseline justify-between border-b-[1.5px] border-ink pb-2.5">
         <h2 className="font-display text-xl font-semibold">Para hoy</h2>
         {accounts.length > 0 && (
-          <button onClick={handleQuickCreate} className="text-sm font-semibold text-accent underline-offset-2 hover:underline">
+          <button onClick={() => setCreating(true)} className="text-sm font-semibold text-accent underline-offset-2 hover:underline">
             + Anotar
           </button>
         )}
@@ -163,6 +147,15 @@ export default function CalendarWidget() {
             </Link>
           </div>
         </>
+      )}
+      {accounts.length > 0 && (
+        <NewEventDialog
+          open={creating}
+          onClose={() => setCreating(false)}
+          onCreated={load}
+          accounts={accounts}
+          defaultDate={today}
+        />
       )}
     </section>
   );
