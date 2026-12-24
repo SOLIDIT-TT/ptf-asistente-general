@@ -23,6 +23,7 @@ export interface UniversalUpState {
 
   setup: (playerNames: string[], target: number) => void;
   addRound: (pointsByPlayer: Record<string, number>) => void;
+  undoLastRound: () => void;
   addPlayer: (name: string) => void;
   removePlayer: (playerId: string) => void;
   reset: () => void;
@@ -53,7 +54,8 @@ export const useUniversalUpStore = create<UniversalUpState>()(
         set((state) => ({
           players: state.players.map((p) => ({
             ...p,
-            score: p.score + (pointsByPlayer[p.id]),
+            // ?? 0: un jugador sin puntaje en la ronda suma 0 (antes quedaba NaN)
+            score: p.score + (pointsByPlayer[p.id] ?? 0),
           })),
           rounds: [
             ...state.rounds,
@@ -64,6 +66,17 @@ export const useUniversalUpStore = create<UniversalUpState>()(
             },
           ],
         })),
+
+      // Saca la última ronda y le resta a cada jugador lo que había sumado
+      undoLastRound: () =>
+        set((state) => {
+          const last = state.rounds[state.rounds.length - 1];
+          if (!last) return state;
+          return {
+            rounds: state.rounds.slice(0, -1),
+            players: state.players.map((p) => ({ ...p, score: p.score - (last.pointsByPlayer[p.id] ?? 0) })),
+          };
+        }),
 
       addPlayer: (name) =>
         set((state) => {

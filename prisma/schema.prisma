@@ -34,6 +34,8 @@ model User {
   connectedGoogleAccounts ConnectedGoogleAccount[]
 
   quickNote QuickNote?
+
+  gymSessions GymSession[]
 }
 
 // Modelos requeridos por NextAuth para OAuth (Google, GitHub, etc.)
@@ -115,4 +117,38 @@ model QuickNote {
   updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+// ------------------------------------------------------
+// 4. GIMNASIO (racha semanal + series por ejercicio)
+// ------------------------------------------------------
+
+// Un día en que fuiste al gimnasio. Hay como mucho uno por día: tocar
+// "Ir al gimnasio" otra vez el mismo día retoma la sesión que ya existe.
+model GymSession {
+  id        String   @id @default(cuid())
+  userId    String
+  // Día en hora argentina, "AAAA-MM-DD". Con esto se calcula la racha semanal
+  // sin depender de la zona horaria del servidor.
+  dayKey    String   @db.VarChar(10)
+  startedAt DateTime @default(now())
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sets GymSet[]
+
+  @@unique([userId, dayKey])
+}
+
+// Una serie: ejercicio, peso y repeticiones.
+model GymSet {
+  id        String   @id @default(cuid())
+  sessionId String
+  exercise  String   @db.VarChar(100)
+  // 0 = peso corporal
+  weightKg  Float
+  reps      Int
+  createdAt DateTime @default(now())
+
+  session GymSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
 }

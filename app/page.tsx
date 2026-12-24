@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
-import { Gamepad2, StickyNote, Calculator, ChevronRight, CalendarDays } from 'lucide-react';
+import { Gamepad2, StickyNote, Calculator, ChevronRight, CalendarDays, Dumbbell } from 'lucide-react';
 import WeatherWidget from './components/WeatherWidget';
 import CalendarWidget from './components/CalendarWidget';
 import AccountMenu from './components/AccountMenu';
@@ -16,6 +16,7 @@ interface ModuleCard {
 
 const MODULES: ModuleCard[] = [
   { href: '/agenda', title: 'Agenda', description: 'Mes, semana y próximos eventos', available: true, icon: CalendarDays },
+  { href: '/gimnasio', title: 'Gimnasio', description: 'Racha semanal y series por ejercicio', available: true, icon: Dumbbell },
   { href: '/anotadores', title: 'Anotadores', description: 'Truco, universal y regresivo', available: true, icon: Gamepad2 },
   { href: '/notas', title: 'Portapapeles', description: 'Pasá texto entre dispositivos', available: true, icon: StickyNote },
   { href: '/finanzas', title: 'Finanzas', description: 'Próximamente', available: false, icon: Calculator },
