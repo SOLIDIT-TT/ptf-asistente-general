@@ -112,6 +112,97 @@ export async function listUpcomingEvents(
   }));
 }
 
+// ---------------------------------------------------------------------------
+// Rango de fechas (módulo Agenda: vista mensual, semanal y lista)
+// ---------------------------------------------------------------------------
+
+export interface RangeEvent extends CalendarEvent {
+  /** Evento de día completo: start/end vienen como fecha sola (AAAA-MM-DD) y end es exclusivo. */
+  allDay: boolean;
+  location?: string;
+}
+
+// Google devuelve como mucho 250 eventos por página; con 4 páginas cubrimos
+// de sobra un mes cargado sin dejar que un calendario enorme cuelgue la vista.
+const MAX_PAGES = 4;
+
+/** Eventos de UNA cuenta entre timeMin y timeMax (ISO 8601). */
+export async function listEventsInRange(
+  userId: string,
+  connectedAccountId: string,
+  timeMin: string,
+  timeMax: string
+): Promise<RangeEvent[]> {
+  const account = await prisma.connectedGoogleAccount.findFirst({
+    where: { id: connectedAccountId, userId },
+  });
+  if (!account) throw new Error('CONNECTED_ACCOUNT_NOT_FOUND');
+
+  const accessToken = await getValidAccessToken(userId, connectedAccountId);
+  const events: RangeEvent[] = [];
+  let pageToken: string | undefined;
+
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const params = new URLSearchParams({
+      timeMin,
+      timeMax,
+      maxResults: '250',
+      singleEvents: 'true', // expande los eventos que se repiten
+      orderBy: 'startTime',
+    });
+    if (pageToken) params.set('pageToken', pageToken);
+
+    const res = await fetch(`${CALENDAR_API}/calendars/primary/events?${params}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) throw new Error('CALENDAR_FETCH_FAILED');
+    const data = await res.json();
+
+    for (const event of data.items ?? []) {
+      if (event.status === 'cancelled') continue;
+      events.push({
+        id: event.id,
+        summary: event.summary ?? '(Sin título)',
+        description: event.description,
+        location: event.location,
+        start: event.start?.dateTime ?? event.start?.date,
+        end: event.end?.dateTime ?? event.end?.date,
+        allDay: !event.start?.dateTime,
+        htmlLink: event.htmlLink,
+        accountLabel: account.label,
+        connectedAccountId: account.id,
+      });
+    }
+
+    pageToken = data.nextPageToken;
+    if (!pageToken) break;
+  }
+
+  return events;
+}
+
+/**
+ * Eventos de TODAS las cuentas en el rango, mezclados y ordenados.
+ * Si una cuenta falla (por ejemplo, se revocó el permiso), las demás se
+ * muestran igual y esa cuenta vuelve en `failedAccounts`.
+ */
+export async function listEventsInRangeAllAccounts(userId: string, timeMin: string, timeMax: string) {
+  const accounts = await listConnectedAccounts(userId);
+  const results = await Promise.allSettled(
+    accounts.map((acc) => listEventsInRange(userId, acc.id, timeMin, timeMax))
+  );
+
+  const events: RangeEvent[] = [];
+  const failedAccounts: string[] = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') events.push(...r.value);
+    else failedAccounts.push(accounts[i].label);
+  });
+
+  events.sort((a, b) => a.start.localeCompare(b.start));
+  return { events, failedAccounts };
+}
+
 /** Trae y mezcla los próximos eventos de TODAS las cuentas conectadas del usuario. */
 export async function listUpcomingEventsAllAccounts(userId: string, maxResultsPerAccount = 5) {
   const accounts = await listConnectedAccounts(userId);

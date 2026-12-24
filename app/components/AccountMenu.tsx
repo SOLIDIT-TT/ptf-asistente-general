@@ -1,10 +1,8 @@
 import { LogOut } from 'lucide-react';
 import { signOut } from '@/lib/auth';
-import ThemeToggle from './ThemeToggle';
 
 /**
- * Botón redondo con la inicial del usuario. Al tocarlo despliega el tema y
- * "Cerrar sesión". Usa <details>, así funciona sin JavaScript propio y se
+ * Botón redondo con la inicial del usuario. Al tocarlo despliega "Cerrar sesión". Usa <details>, así funciona sin JavaScript propio y se
  * puede abrir con teclado.
  */
 export default function AccountMenu({ name, email }: { name?: string | null; email?: string | null }) {
@@ -24,7 +22,6 @@ export default function AccountMenu({ name, email }: { name?: string | null; ema
           <p className="truncate font-semibold">{name || 'Tu cuenta'}</p>
           {email && <p className="truncate text-sm text-muted">{email}</p>}
         </div>
-        <ThemeToggle />
         <form
           action={async () => {
             'use server';
@@ -33,7 +30,7 @@ export default function AccountMenu({ name, email }: { name?: string | null; ema
         >
           <button
             type="submit"
-            className="flex w-full items-center gap-3 border-t border-line px-4 py-3 text-left text-[15px] font-medium transition-colors hover:bg-accent-soft"
+            className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-medium transition-colors hover:bg-accent-soft"
           >
             <LogOut size={18} className="text-muted" />
             Cerrar sesión

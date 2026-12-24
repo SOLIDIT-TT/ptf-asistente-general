@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { X } from 'lucide-react';
 import {
   listConnectedAccountsAction,
@@ -28,7 +29,7 @@ interface CalendarEvent {
 function formatTime(start: string) {
   // Los eventos de "todo el día" vienen como fecha sola (2026-12-19), sin hora
   if (!start.includes('T')) return 'Todo el día';
-  return new Date(start).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  return new Date(start).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 }
 
 /** "Para hoy": los eventos que faltan del día, de todas las cuentas de Google conectadas. */
@@ -157,6 +158,9 @@ export default function CalendarWidget() {
             <a href="/api/integrations/google/connect" className="text-xs font-semibold text-accent hover:underline">
               + Otra cuenta
             </a>
+            <Link href="/agenda" className="ml-auto text-sm font-semibold text-accent hover:underline">
+              Ver agenda →
+            </Link>
           </div>
         </>
       )}

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { signIn, getProviders } from 'next-auth/react';
 import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import ThemeButton from '@/app/components/ThemeButton';
 
 /**
  * callbackUrl viene de la URL, así que cualquiera puede armar un link con lo
@@ -143,7 +144,10 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex h-full w-full flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8">
+    <div className="relative flex h-full w-full flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8">
+      <div className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))]">
+        <ThemeButton />
+      </div>
       <Suspense fallback={<Loader2 className="animate-spin text-muted" size={32} />}>
         <LoginForm />
       </Suspense>

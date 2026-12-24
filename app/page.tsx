@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { auth } from '@/lib/auth';
-import { Gamepad2, StickyNote, Calculator, ChevronRight } from 'lucide-react';
+import { Gamepad2, StickyNote, Calculator, ChevronRight, CalendarDays } from 'lucide-react';
 import WeatherWidget from './components/WeatherWidget';
 import CalendarWidget from './components/CalendarWidget';
 import AccountMenu from './components/AccountMenu';
+import ThemeButton from './components/ThemeButton';
 
 interface ModuleCard {
   href: string;
@@ -14,6 +15,7 @@ interface ModuleCard {
 }
 
 const MODULES: ModuleCard[] = [
+  { href: '/agenda', title: 'Agenda', description: 'Mes, semana y próximos eventos', available: true, icon: CalendarDays },
   { href: '/anotadores', title: 'Anotadores', description: 'Truco, universal y regresivo', available: true, icon: Gamepad2 },
   { href: '/notas', title: 'Portapapeles', description: 'Pasá texto entre dispositivos', available: true, icon: StickyNote },
   { href: '/finanzas', title: 'Finanzas', description: 'Próximamente', available: false, icon: Calculator },
@@ -52,13 +54,19 @@ export default async function HomePage() {
         <header className="flex flex-col gap-3.5">
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-muted">{dateLine(now)}</span>
-            {user ? (
-              <AccountMenu name={user.name} email={user.email} />
-            ) : (
-              <Link href="/login" className="rounded-[4px] border-[1.5px] border-ink px-4 py-2 text-sm font-semibold hover:bg-surface">
-                Iniciar sesión
-              </Link>
-            )}
+            <div className="flex items-center gap-2">
+              <ThemeButton />
+              {user ? (
+                <AccountMenu name={user.name} email={user.email} />
+              ) : (
+                <Link
+                  href="/login"
+                  className="flex h-11 items-center whitespace-nowrap rounded-[4px] border-[1.5px] border-ink px-4 text-sm font-semibold hover:bg-surface"
+                >
+                  Iniciar sesión
+                </Link>
+              )}
+            </div>
           </div>
           <h1 className="font-display text-[38px] font-semibold leading-[1.05] tracking-tight">
             {greetingFor(now)}
